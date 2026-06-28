@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>奖金池</title>
+  <style>
+    :root { --bg:#f5f6f8; --text:#111827; --muted:#697386; --line:#eef1f5; }
+    * { box-sizing:border-box; }
+    .iconfont-svg { width:1em; height:1em; display:block; fill:currentColor; }
+    body { margin:0; padding:14px 14px 96px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif; }
+    main { width:min(100%, 760px); margin:0 auto; }
+    .list-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:8px 0 14px; }
+    .list-head h3 { margin:0; font-size:24px; line-height:1.2; }
+    .list-head p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .gift-panel { position:relative; overflow:hidden; display:grid; gap:12px; padding:22px; border:1px solid rgba(245,197,66,.62); border-radius:18px; background:radial-gradient(circle at 18% 18%, rgba(255,255,255,.98), rgba(255,255,255,0) 24%), linear-gradient(135deg,#fff8df 0%,#fff 46%,#ecfff6 100%); box-shadow:0 18px 48px rgba(138,90,0,.12); }
+    .gift-panel::before { content:""; position:absolute; inset:-35%; background:conic-gradient(from 0deg, transparent, rgba(245,197,66,.26), transparent, rgba(18,128,92,.16), transparent); animation:bonusSpin 8s linear infinite; }
+    .gift-panel::after { content:"✦ ✧ ✦"; position:absolute; right:20px; top:16px; color:rgba(138,90,0,.36); letter-spacing:10px; animation:sparkleFloat 2.8s ease-in-out infinite; }
+    .gift-panel > * { position:relative; z-index:1; }
+    .bonus-label { color:#8a5a00; font-size:13px; font-weight:900; letter-spacing:.08em; }
+    .bonus-amount { font-size:clamp(34px, 9vw, 62px); line-height:1; font-weight:1000; color:#172033; text-shadow:0 8px 26px rgba(245,197,66,.24); animation:bonusPulse 1.8s ease-in-out infinite; }
+    .bonus-amount small { font-size:.42em; margin-right:4px; }
+    .gift-panel p { margin:0; color:#5f513d; line-height:1.7; }
+    .bonus-rules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .bonus-rules span { border-radius:999px; background:rgba(255,255,255,.72); padding:8px 10px; color:#7c5b13; font-size:12px; font-weight:900; text-align:center; }
+    .member-block { margin-top:16px; border-radius:18px; background:#fff; padding:16px; box-shadow:0 8px 24px rgba(15,23,42,.05); }
+    .member-block h3 { margin:0 0 12px; font-size:18px; }
+    .member-table-wrap { overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { padding:12px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+    th { color:#6b7280; font-weight:850; }
+    tr:last-child td { border-bottom:0; }
+    .rank-no { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#fff7ed; color:#c2410c; font-weight:950; }
+    .contribution-badge,.share-badge,.bonus-badge { font-weight:950; }
+    .bonus-badge { color:#ef4444; }
+    .bottom-nav { position:fixed; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:max(10px, env(safe-area-inset-bottom)); z-index:70; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; max-width:620px; margin:0 auto; padding:8px; border:1px solid rgba(255,255,255,.86); border-radius:26px; background:rgba(255,255,255,.84); backdrop-filter:blur(18px); box-shadow:0 -4px 28px rgba(43,31,22,.10), 0 12px 34px rgba(43,31,22,.10); }
+    .bottom-nav button { position:relative; display:grid; place-items:center; gap:4px; min-height:54px; border:0; border-radius:20px; background:transparent; color:#7a8494; cursor:pointer; font-size:12px; font-weight:850; transition:transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease; }
+    .bottom-nav button strong { width:28px; height:26px; display:grid; place-items:center; font-size:18px; line-height:1; color:inherit; transition:transform .18s ease, color .18s ease; }
+    .bottom-nav button strong .iconfont-svg { width:22px; height:22px; }
+    .bottom-nav button span { line-height:1; letter-spacing:0; }
+    .bottom-nav button:active { transform:scale(.97); }
+    .bottom-nav button.active { color:#d85b47; background:linear-gradient(135deg,#fff3ef,#fff); box-shadow:0 8px 18px rgba(216,91,71,.10); }
+    .bottom-nav button.active strong { transform:translateY(-2px); }
+    @keyframes bonusSpin { to { transform:rotate(360deg); } }
+    @keyframes sparkleFloat { 0%,100% { transform:translateY(0); opacity:.72; } 50% { transform:translateY(6px); opacity:1; } }
+    @keyframes bonusPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.035); } }
+    @media (max-width:520px) {
+      body { padding-left:12px; padding-right:12px; }
+      .bonus-rules { grid-template-columns:1fr; }
+      th,td { padding:10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <div class="list-head">
+        <div>
+          <h3>奖金池</h3>
+          <p>奖金池按本月已审核购买凭证实付金额的 5% 录入，由 AI 智能分配奖励比例</p>
+        </div>
+      </div>
+      <div class="gift-panel">
+        <div class="bonus-label">AI 智能分配奖金池</div>
+        <strong class="bonus-amount" id="bonusPoolText"><small>¥</small>读取中</strong>
+        <p>所有人都可以参与分享，当月奖金池按已审核购买凭证实付金额的 5% 汇总。系统会结合真实购买凭证、评论录入和内容质量，由 AI 智能分配不同奖励比例。</p>
+        <div class="bonus-rules">
+          <span>前1000位参与分配</span>
+          <span>本月贡献越高比例越高</span>
+          <span>AI智能分配中</span>
+        </div>
+      </div>
+      <div class="member-block">
+        <h3>本月奖金池贡献值排行榜</h3>
+        <div class="member-table-wrap">
+          <table>
+            <thead>
+              <tr><th>排名</th><th>会员</th><th>本月贡献</th><th>AI分配比例</th><th>预计红包</th></tr>
+            </thead>
+            <tbody id="rankingBody"><tr><td colspan="5">正在读取...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部功能栏">
+    <button type="button" data-nav-url="/"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-zhuye"></use></svg></strong><span>主页</span></button>
+    <button type="button" data-nav-url="/products.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-gouwu"></use></svg></strong><span>产品</span></button>
+    <button class="active" type="button" data-nav-url="/gift.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-jiangjinbi"></use></svg></strong><span>奖金池</span></button>
+    <button type="button" data-nav-url="/member.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-wode"></use></svg></strong><span>我的</span></button>
+  </nav>
+
+  <script src="/assets/vendor/iconfont/font_5193450.js"></script>
+  <script src="/assets/vendor/iconfont/font_5193474.js"></script>
+  <script>
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    async function api(url) {
+      const resp = await fetch(url, { credentials:"include" });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data.ok === false) throw new Error(data.message || `请求失败：${resp.status}`);
+      return data;
+    }
+    async function loadRanking() {
+      try {
+        const data = await api("/api/bonus/ranking");
+        document.getElementById("bonusPoolText").innerHTML = `<small>¥</small>${escapeHTML(data.bonus_pool || "0.00")}`;
+        document.getElementById("rankingBody").innerHTML = (data.ranking || []).map(row => `
+          <tr>
+            <td><span class="rank-no">${escapeHTML(row.rank)}</span></td>
+            <td>${escapeHTML(row.display_name || row.username || "会员")}</td>
+            <td><span class="contribution-badge">${escapeHTML(row.contribution_value || 0)}</span></td>
+            <td><span class="share-badge">${escapeHTML(row.ai_share_ratio || "0.00")}%</span></td>
+            <td><span class="bonus-badge">¥${escapeHTML(row.estimated_bonus || "0.00")}</span></td>
+          </tr>
+        `).join("") || `<tr><td colspan="5">暂无排行榜数据</td></tr>`;
+      } catch (error) {
+        document.getElementById("bonusPoolText").innerHTML = `<small>¥</small>读取失败`;
+        document.getElementById("rankingBody").innerHTML = `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
+      }
+    }
+    document.querySelectorAll(".bottom-nav button[data-nav-url]").forEach(btn => {
+      btn.addEventListener("click", () => { location.href = btn.dataset.navUrl; });
+    });
+    loadRanking();
+  </script>
+</body>
+</html>

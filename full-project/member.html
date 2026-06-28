@@ -1,0 +1,2678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会员中心</title>
+  <link rel="stylesheet" href="/assets/vendor/cropperjs/cropper.min.css">
+  <link rel="stylesheet" href="/assets/vendor/mobile-select/mobile-select.css">
+  <style>
+    :root { --bg:#f5f6f8; --card:#fff; --text:#111827; --muted:#697386; --line:#eef1f5; --green:#16a34a; --dark:#0f172a; }
+    * { box-sizing: border-box; }
+    .iconfont-svg { width:1em; height:1em; display:block; fill:currentColor; }
+    body { margin:0; padding-bottom:96px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif; background:var(--bg); color:var(--text); }
+    button,input,textarea,select { font:inherit; }
+    .page { max-width:760px; margin:0 auto; min-height:100vh; padding:14px 14px 26px; }
+    .top { position:sticky; top:0; z-index:3; display:flex; align-items:center; justify-content:center; min-height:46px; background:rgba(245,246,248,.92); backdrop-filter:blur(10px); }
+    .back { position:absolute; left:0; border:0; background:transparent; color:#111827; font-weight:900; padding:10px 8px; }
+    .title { font-size:18px; font-weight:950; }
+    #profileCard { display:none; }
+    .card { background:var(--card); border-radius:18px; padding:16px; box-shadow:0 8px 24px rgba(15,23,42,.05); margin-top:12px; }
+    .profile-head { display:flex; align-items:center; gap:14px; }
+    .avatar { width:72px; height:72px; border-radius:50%; overflow:hidden; display:grid; place-items:center; border:0; color:#fff; background:linear-gradient(135deg,#16a34a,#0f766e); font-size:30px; font-weight:950; }
+    .avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+    .profile-head h1 { margin:0; font-size:22px; }
+    .profile-head p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+    .form { display:grid; gap:12px; margin-top:14px; }
+    .form input,.form textarea,.form select { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:#fafafa; outline:none; }
+    .form textarea { min-height:82px; resize:vertical; }
+    .field-label { display:grid; gap:7px; color:#4b5563; font-size:13px; font-weight:850; }
+    .readonly { color:#6b7280; background:#f3f4f6 !important; }
+    .avatar-edit { display:flex; align-items:center; gap:14px; padding:12px; border:1px solid var(--line); border-radius:16px; background:#fafafa; }
+    .avatar-preview { width:76px; height:76px; border-radius:50%; overflow:hidden; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#16a34a,#0f766e); font-size:30px; font-weight:950; flex:none; }
+    .avatar-preview img { width:100%; height:100%; object-fit:cover; }
+    .crop-modal { position:fixed; inset:0; z-index:20; display:none; background:rgba(15,23,42,.48); padding:18px; }
+    .crop-modal.visible { display:grid; place-items:center; }
+    .crop-panel { width:min(94vw,520px); background:#fff; border-radius:18px; padding:14px; box-shadow:0 24px 80px rgba(15,23,42,.28); }
+    .crop-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+    .crop-head strong { font-size:17px; }
+    .crop-stage { height:min(64vh,420px); background:#111827; border-radius:14px; overflow:hidden; }
+    .crop-stage img { display:block; max-width:100%; }
+    .crop-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .link-row { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--line); border-radius:16px; background:#fff; padding:14px; text-align:left; }
+    .link-row strong { display:block; font-size:16px; }
+    .link-row span { display:block; color:var(--muted); font-size:13px; margin-top:5px; }
+    .address-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0; }
+    .address-card { padding:17px 14px; border-bottom:1px solid var(--line); background:#fff; }
+    .address-card .region { color:#8a94a6; font-size:13px; margin-bottom:8px; }
+    .address-card .detail { font-size:19px; font-weight:950; line-height:1.35; color:#111827; }
+    .address-card .person { margin-top:10px; color:#222b3a; }
+    .address-card .tag { display:inline-flex; margin-left:8px; padding:2px 6px; border-radius:6px; background:#fff4e8; color:#e67e22; font-size:12px; font-weight:900; }
+    .address-card .edit { float:right; border:0; background:transparent; color:#8a94a6; font-size:24px; padding:8px; }
+    .address-form .map-box { position:relative; height:250px; border-radius:18px; overflow:hidden; background:linear-gradient(135deg,#e8eef5,#f8fbff); margin:-16px -16px 16px; }
+    #addressMap { position:absolute; inset:0; z-index:0; }
+    .amap-placeholder { position:absolute; inset:0; display:grid; place-items:center; padding:28px; text-align:center; color:#697386; background:linear-gradient(135deg,#eef6ff,#f8fbff); }
+    .amap-placeholder strong { display:block; margin-bottom:8px; color:#111827; font-size:16px; }
+    .map-tip { position:absolute; left:50%; top:13px; transform:translateX(-50%); background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:10px; padding:8px 12px; color:#697386; font-weight:850; white-space:nowrap; }
+    .map-pin { position:relative; width:32px; height:32px; border-radius:50% 50% 50% 0; background:#ff7a1a; transform:rotate(-45deg); box-shadow:0 8px 20px rgba(249,115,22,.32); pointer-events:none; }
+    .map-pin::after { content:""; position:absolute; width:12px; height:12px; border-radius:50%; background:#fff; left:10px; top:10px; }
+    .poi-card { position:absolute; left:18px; right:18px; bottom:16px; z-index:3; background:rgba(255,255,255,.96); border-radius:14px; padding:8px 10px; box-shadow:0 14px 38px rgba(15,23,42,.12); max-height:108px; overflow:auto; }
+    .poi-row { display:grid; grid-template-columns:minmax(0,1fr) 62px; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid #eef1f5; }
+    .poi-row > div { min-width:0; }
+    .poi-row:last-child { border-bottom:0; }
+    .poi-row p { margin:0; color:#596274; font-size:12px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .poi-row strong { display:block; color:#111827; font-size:15px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .poi-use { border:0; border-radius:10px; background:#f3f4f6; color:#111827; padding:8px 10px; min-width:58px; white-space:nowrap; font-weight:950; }
+    .search-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; }
+    .paste-box { display:none; }
+    .paste-box.visible { display:grid; gap:10px; }
+    .label-row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
+    .label-row button { border:0; border-radius:12px; background:#f3f4f6; padding:11px 4px; color:#374151; }
+    .label-row button.active { background:#111827; color:#fff; }
+    .default-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; }
+    .default-row input { width:22px; height:22px; }
+    .area-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; border:1px solid var(--line); border-radius:12px; padding:13px; background:#fafafa; color:#111827; text-align:left; }
+    .picker-mask { position:fixed; inset:0; z-index:30; display:none; background:rgba(15,23,42,.45); }
+    .picker-mask.visible { display:block; }
+    .area-picker { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:22px 22px 0 0; padding:12px 14px 18px; box-shadow:0 -20px 70px rgba(15,23,42,.22); }
+    .area-picker-head { display:flex; align-items:center; justify-content:space-between; min-height:42px; font-weight:950; }
+    .area-picker-body { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; min-height:280px; max-height:48vh; }
+    .picker-col { overflow:auto; border-radius:14px; background:#f7f8fa; padding:6px; }
+    .picker-col button { width:100%; border:0; background:transparent; border-radius:10px; padding:11px 6px; color:#596274; text-align:center; }
+    .picker-col button.active { background:#111827; color:#fff; font-weight:900; }
+    .primary { border:0; border-radius:12px; background:var(--dark); color:#fff; padding:12px 14px; font-weight:900; }
+    .secondary { border:0; border-radius:12px; background:#f3f4f6; color:#111827; padding:10px 12px; font-weight:850; }
+    .status { color:var(--muted); font-size:13px; line-height:1.5; }
+    .ok { color:#15803d; } .error { color:#dc2626; }
+    .list { display:grid; gap:10px; margin-top:12px; }
+    .item { border:1px solid var(--line); border-radius:14px; padding:13px; background:#fff; }
+    .item strong { display:block; font-size:15px; line-height:1.45; }
+    .item p { margin:7px 0 0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .section-title { font-size:17px; font-weight:950; color:#111827; }
+    .metric { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .metric strong { font-size:34px; }
+    .reward-total { border:0; color:#fff; background:linear-gradient(135deg,#ff8a3d,#ef4444); box-shadow:0 18px 34px rgba(239,68,68,.18); }
+    .reward-total .metric span { color:rgba(255,255,255,.82); font-weight:800; }
+    .reward-total .metric strong { font-size:32px; letter-spacing:0; }
+    .reward-list { display:grid; gap:10px; margin-top:12px; }
+    .reward-record { border:1px solid #eef1f5; border-radius:16px; padding:14px; background:#fff; box-shadow:0 10px 22px rgba(15,23,42,.035); }
+    .reward-record-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .reward-record-title { font-size:16px; font-weight:900; color:#111827; }
+    .reward-record-amount { color:#ef4444; font-size:19px; font-weight:950; white-space:nowrap; }
+    .reward-record-meta { margin-top:8px; color:#6b7280; font-size:12px; line-height:1.55; }
+    .reward-record-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+    .reward-claim-btn { border:0; border-radius:999px; background:#111827; color:#fff; padding:9px 16px; font-size:13px; font-weight:900; }
+    .reward-claim-btn:disabled { opacity:.55; }
+    .reward-pay-btn { border:0; border-radius:999px; background:#16a34a; color:#fff; padding:8px 12px; font-size:12px; font-weight:900; white-space:nowrap; }
+    .reward-pay-btn:disabled { opacity:.55; }
+    .product-recommend-btn { border:0; border-radius:999px; background:#111827; color:#fff; padding:8px 12px; font-size:12px; font-weight:900; white-space:nowrap; }
+    .product-recommend-btn:disabled { opacity:.55; }
+    .product-recommend-options { display:grid; gap:7px; min-width:128px; }
+    .product-recommend-options label { display:flex; align-items:center; gap:6px; color:#374151; font-size:12px; font-weight:850; white-space:nowrap; }
+    .product-recommend-options input { width:15px; height:15px; accent-color:#16a34a; }
+    .product-recommend-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .reward-reject-btn { border:0; border-radius:999px; background:#f3f4f6; color:#6b7280; padding:8px 12px; font-size:12px; font-weight:900; white-space:nowrap; }
+    .reward-reject-btn:disabled { opacity:.55; }
+    .reward-user-btn { border:0; background:transparent; color:#111827; padding:0; text-align:left; font:inherit; font-weight:900; }
+    .reward-audit-detail { margin-top:8px; padding:10px; border-radius:12px; background:#f8fafc; color:#4b5563; font-size:12px; line-height:1.7; }
+    .reward-audit-detail strong { color:#111827; }
+    .reward-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .reward-claimed { color:#16a34a; font-size:13px; font-weight:850; }
+    .reward-empty { color:#9ca3af; font-size:13px; font-weight:800; }
+    .friend-invite { display:grid; grid-template-columns:104px minmax(0,1fr); gap:14px; align-items:center; }
+    .friend-qr { width:104px; height:104px; border-radius:18px; background:#fff; border:1px solid #eef1f5; padding:8px; object-fit:contain; }
+    .friend-link { margin-top:8px; padding:10px 12px; border-radius:12px; background:#f8fafc; color:#4b5563; font-size:12px; line-height:1.45; word-break:break-all; }
+    .friend-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .friend-card { display:grid; grid-template-columns:48px minmax(0,1fr); gap:12px; align-items:start; border:1px solid #eef1f5; border-radius:16px; padding:12px; background:#fff; }
+    .friend-avatar { width:48px; height:48px; border-radius:50%; background:#111827; color:#fff; display:grid; place-items:center; overflow:hidden; font-weight:950; }
+    .friend-avatar img { width:100%; height:100%; object-fit:cover; }
+    .friend-name-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .friend-name-row strong { font-size:15px; color:#111827; }
+    .friend-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .friend-tags span { border-radius:999px; background:#f3f4f6; padding:4px 8px; color:#6b7280; font-size:12px; }
+    .pill { display:inline-flex; align-items:center; justify-content:center; border-radius:999px; padding:4px 9px; background:#f3f4f6; color:#4b5563; font-size:12px; font-weight:850; }
+    .ledger-page { margin:-14px -14px -26px; min-height:100vh; background:#fff; }
+    .ledger-month { position:sticky; top:46px; z-index:2; display:flex; align-items:center; gap:8px; padding:14px 20px; background:#f7f7f8; border-bottom:1px solid #eef1f5; border-top:1px solid #eef1f5; color:#111827; }
+    .ledger-month button { border:0; background:transparent; color:inherit; padding:0; font:inherit; display:inline-flex; align-items:center; gap:8px; font-size:20px; line-height:1; font-weight:500; letter-spacing:0; }
+    .month-caret { width:10px; height:10px; border-right:3px solid #111827; border-bottom:3px solid #111827; transform:rotate(45deg); margin-top:-5px; flex:0 0 auto; }
+    .ledger-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:14px 18px; background:#fff; border-bottom:8px solid #f7f7f8; }
+    .ledger-summary-card { border:1px solid #eef1f5; border-radius:16px; padding:13px 14px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 8px 22px rgba(15,23,42,.04); }
+    .ledger-summary-card span { display:block; color:#8a94a6; font-size:12px; line-height:1.2; }
+    .ledger-summary-card strong { display:block; margin-top:8px; color:#111827; font-size:24px; line-height:1; letter-spacing:0; }
+    .ledger-summary-card strong.plus { color:#16a34a; }
+    .ledger-summary-card strong.minus { color:#dc2626; }
+    .ledger-list { background:#fff; }
+    .ledger-row { display:grid; grid-template-columns:58px minmax(0,1fr) auto; gap:14px; align-items:center; width:100%; border:0; border-bottom:1px solid #eef1f5; background:#fff; padding:17px 18px; text-align:left; color:#111827; }
+    .ledger-icon { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:#f1f5f9; color:#0f766e; font-weight:950; font-size:18px; overflow:hidden; }
+    .ledger-icon img { width:100%; height:100%; object-fit:cover; }
+    .ledger-main { min-width:0; }
+    .ledger-title { display:block; min-width:0; font-weight:500; }
+    .ledger-source { display:block; color:#111827; font-size:16px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ledger-time { margin-top:7px; color:#8a94a6; font-size:15px; }
+    .ledger-side { text-align:right; white-space:nowrap; }
+    .ledger-delta { font-size:22px; font-weight:950; color:#111827; }
+    .ledger-delta.plus { color:#16a34a; }
+    .ledger-balance { margin-top:8px; color:#8a94a6; font-size:14px; }
+    .ledger-detail { margin:-14px -14px -26px; min-height:100vh; background:#fff; padding:26px 24px 40px; }
+    .ledger-detail-head { text-align:center; padding:22px 0 34px; border-bottom:1px solid #eef1f5; }
+    .ledger-detail-icon { width:54px; height:54px; border-radius:50%; margin:0 auto 18px; display:grid; place-items:center; background:#f1f5f9; color:#0f766e; font-weight:950; overflow:hidden; }
+    .ledger-detail-icon img { width:100%; height:100%; object-fit:cover; }
+    .ledger-detail-name { font-size:22px; font-weight:850; }
+    .ledger-detail-amount { margin-top:18px; font-size:42px; font-weight:950; letter-spacing:0; }
+    .detail-table { display:grid; gap:18px; padding:26px 0; }
+    .detail-line { display:grid; grid-template-columns:92px minmax(0,1fr); gap:14px; font-size:17px; line-height:1.55; }
+    .detail-line span { color:#8a94a6; }
+    .detail-line strong { color:#111827; font-weight:500; word-break:break-word; }
+    .detail-line a { color:inherit; text-decoration:none; font-weight:inherit; }
+    .month-sheet-mask { position:fixed; inset:0; z-index:50; display:none; background:rgba(0,0,0,.38); }
+    .month-sheet-mask.visible { display:block; }
+    .month-sheet { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:16px 16px 0 0; overflow:hidden; }
+    .brand-inline { display:inline-flex; align-items:center; gap:8px; min-width:0; }
+    .brand-inline img { width:28px; height:28px; object-fit:contain; border-radius:8px; background:#fff; border:1px solid #eef1f5; }
+    .copy-code { border:0; background:transparent; color:#111827; border-radius:0; padding:0; font:inherit; font-weight:500; word-break:break-all; text-align:left; }
+    .copy-toast { position:fixed; left:50%; bottom:42px; z-index:80; transform:translateX(-50%); display:none; padding:10px 16px; border-radius:999px; background:rgba(17,24,39,.92); color:#fff; font-size:14px; }
+    .copy-toast.visible { display:block; }
+    .task-page { display:grid; gap:14px; }
+    .task-hero { border-radius:20px; padding:18px; background:linear-gradient(135deg,#111827,#2563eb); color:#fff; box-shadow:0 16px 36px rgba(37,99,235,.18); }
+    .task-hero strong { display:block; font-size:21px; line-height:1.25; }
+    .task-hero p { margin:8px 0 0; color:rgba(255,255,255,.78); font-size:13px; line-height:1.6; }
+    .task-list { display:grid; gap:12px; }
+    .task-card { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; border:1px solid #eef1f5; border-radius:18px; background:#fff; padding:14px; box-shadow:0 10px 24px rgba(15,23,42,.04); }
+    .task-icon { width:46px; height:46px; border-radius:17px; display:grid; place-items:center; color:#fff; font-size:20px; font-weight:950; box-shadow:0 10px 22px rgba(15,23,42,.14); }
+    .task-icon .iconfont-svg { width:27px; height:27px; }
+    .task-icon.checkin { background:linear-gradient(135deg,#22c55e,#14b8a6); }
+    .task-icon.order { background:linear-gradient(135deg,#fb923c,#ef4444); }
+    .task-icon.comment { background:linear-gradient(135deg,#60a5fa,#2563eb); }
+    .task-icon.survey { background:linear-gradient(135deg,#a78bfa,#ec4899); }
+    .task-card strong { display:block; font-size:15px; color:#111827; }
+    .task-card span { display:block; margin-top:4px; color:#6b7280; font-size:12px; line-height:1.45; }
+    .task-card a { border:0; border-radius:999px; background:#111827; color:#fff; padding:8px 12px; font-size:13px; font-weight:850; text-decoration:none; white-space:nowrap; }
+    .member-home { display:grid; gap:12px; }
+    .member-home-head { border-radius:22px; padding:18px; color:#fff; background:linear-gradient(135deg,#111827,#2563eb); box-shadow:0 16px 34px rgba(37,99,235,.16); }
+    .member-home-head strong { display:block; font-size:22px; line-height:1.25; }
+    .member-home-head span { display:block; margin-top:8px; color:rgba(255,255,255,.78); font-size:13px; line-height:1.55; }
+    .member-home-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .member-home-link { display:grid; gap:7px; min-height:92px; align-content:center; border:1px solid #eef1f5; border-radius:18px; background:#fff; padding:14px; color:#111827; text-decoration:none; box-shadow:0 8px 22px rgba(15,23,42,.04); }
+    .member-home-link strong { font-size:16px; }
+    .member-home-link span { color:#6b7280; font-size:12px; line-height:1.45; }
+    .member-home-screen { background:#f3f4f6; }
+    .member-home-screen .page { padding:14px 14px 96px; }
+    .member-home-screen .top { display:none; }
+    .member-home-landing { display:grid; gap:12px; }
+    .member-home-title { display:block; margin:4px 2px 0; color:#111827; font-size:22px; line-height:1; font-weight:950; }
+    .member-profile-card { display:flex; align-items:center; gap:13px; border-radius:18px; background:#fff; padding:18px 16px; color:#111827; text-decoration:none; box-shadow:0 8px 22px rgba(15,23,42,.04); }
+    .member-profile-avatar { width:68px; height:68px; border-radius:50%; flex:0 0 auto; display:grid; place-items:center; overflow:hidden; background:linear-gradient(135deg,#16a34a,#0f766e); color:#fff; font-size:28px; font-weight:950; }
+    .member-profile-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+    .member-profile-copy { min-width:0; }
+    .member-profile-name { display:block; color:#111827; font-size:23px; line-height:1.2; font-weight:950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .member-profile-meta { margin-top:7px; color:#6b7280; font-size:13px; line-height:1.45; }
+    .member-contribution-card { width:100%; border:0; border-radius:24px; background:linear-gradient(135deg,#1b6eff 0%,#0797f2 58%,#05a8e8 100%); color:#fff; display:block; text-align:left; text-decoration:none; overflow:hidden; box-shadow:0 18px 42px rgba(12,119,235,.28); }
+    .member-credit-inner { padding:18px 22px 16px; }
+    .member-credit-label { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:900; }
+    .member-credit-label::before { content:""; width:10px; height:10px; border-radius:50%; background:#5df3ff; box-shadow:0 0 16px rgba(93,243,255,.9); }
+    .member-credit-main { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:center; margin-top:16px; }
+    .member-credit-score { display:flex; align-items:flex-end; gap:12px; min-width:0; color:#fff; text-decoration:none; }
+    .member-credit-score strong { color:#fff; font-size:74px; line-height:.86; letter-spacing:0; }
+    .member-credit-score span { display:block; margin-bottom:6px; color:rgba(255,255,255,.92); font-size:18px; white-space:nowrap; }
+    .member-credit-progress { min-width:96px; text-align:center; }
+    .member-credit-progress a { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:92px; min-height:38px; border-radius:999px; background:rgba(255,255,255,.94); color:#075b98; font-size:16px; font-weight:900; text-decoration:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.74),0 8px 18px rgba(4,65,135,.16); }
+    .member-credit-progress a::after { content:">"; font-size:16px; line-height:1; margin-top:1px; }
+    .member-credit-recent { margin-top:14px; display:grid; gap:6px; overflow:hidden; }
+    .member-credit-recent div { animation:creditFloat 2.8s ease-in-out infinite alternate; color:rgba(255,255,255,.92); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    @keyframes creditFloat { from { transform:translateY(0); opacity:.76; } to { transform:translateY(-2px); opacity:1; } }
+    .member-credit-split { height:1px; margin:20px 0 14px; background:rgba(255,255,255,.24); }
+    .member-credit-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 22px 15px; background:rgba(255,255,255,.9); color:#1f2937; font-size:17px; }
+    .member-credit-footer span { color:#4b5563; }
+    .member-credit-footer a { color:#111827; font-weight:900; text-decoration:none; }
+    .member-home-screen .member-home-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px; border-radius:22px; background:rgba(255,255,255,.82); box-shadow:0 14px 34px rgba(32,24,18,.07); backdrop-filter:blur(10px); }
+    .member-home-screen .member-home-link { position:relative; min-height:76px; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; justify-items:start; gap:10px; border:0; border-radius:18px; padding:14px 28px 14px 12px; color:#232733; background:linear-gradient(135deg,#fff7f4,#fff 68%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.86),0 10px 24px rgba(43,31,22,.055); overflow:hidden; transition:transform .18s ease, box-shadow .18s ease; }
+    .member-home-screen .member-home-link::after { content:">"; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:rgba(35,39,51,.28); font-size:22px; line-height:1; font-weight:500; }
+    .member-home-screen .member-home-link:active { transform:scale(.985); box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px rgba(43,31,22,.04); }
+    .member-home-screen .member-home-link strong { width:42px; height:42px; display:grid; place-items:center; border-radius:16px; background:rgba(255,255,255,.72); color:#d85b47; font-size:20px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.88),0 8px 18px rgba(216,91,71,.12); }
+    .member-home-screen .member-home-link strong .iconfont-svg { width:24px; height:24px; }
+    .member-home-screen .member-home-link span { color:#232733; font-size:15px; font-weight:900; line-height:1.25; }
+    .member-home-screen .member-home-link:nth-child(2) { background:linear-gradient(135deg,#f1fbf7,#fff 68%); }
+    .member-home-screen .member-home-link:nth-child(2) strong { color:#139a78; box-shadow:inset 0 0 0 1px rgba(255,255,255,.88),0 8px 18px rgba(19,154,120,.12); }
+    .member-home-screen .member-home-link:nth-child(3) { background:linear-gradient(135deg,#fff8e7,#fff 70%); }
+    .member-home-screen .member-home-link:nth-child(3) strong { color:#b98513; box-shadow:inset 0 0 0 1px rgba(255,255,255,.88),0 8px 18px rgba(185,133,19,.13); }
+    .member-home-screen .member-home-link:nth-child(4) { background:linear-gradient(135deg,#f5f9ff,#fff 68%); }
+    .member-home-screen .member-home-link:nth-child(4) strong { color:#3b75d6; box-shadow:inset 0 0 0 1px rgba(255,255,255,.88),0 8px 18px rgba(59,117,214,.12); }
+    .member-home-screen .member-home-link:nth-child(5) { background:linear-gradient(135deg,#fff3f7,#fff 68%); }
+    .member-home-screen .member-home-link:nth-child(5) strong { color:#cf4f78; box-shadow:inset 0 0 0 1px rgba(255,255,255,.88),0 8px 18px rgba(207,79,120,.12); }
+    .member-home-screen .member-home-link:nth-child(6) { background:linear-gradient(135deg,#f7f5ff,#fff 68%); }
+    .member-home-screen .member-home-link:nth-child(6) strong { color:#7557c8; box-shadow:inset 0 0 0 1px rgba(255,255,255,.88),0 8px 18px rgba(117,87,200,.12); }
+    .proof-link { display:inline-flex; align-items:center; justify-content:center; margin-top:8px; border-radius:999px; background:#111827; color:#fff; padding:7px 12px; font-size:12px; font-weight:900; text-decoration:none; }
+    .my-products-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .my-product-tools { display:grid; gap:10px; margin:12px 0; }
+    .my-product-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+    .my-product-search input,.my-product-entry textarea { width:100%; border:1px solid #e5e7eb; border-radius:14px; background:#fff; padding:12px 13px; font:inherit; }
+    .my-product-search button { display:none; border:0; border-radius:12px; background:#f3f4f6; color:#374151; padding:10px 12px; font-weight:900; white-space:nowrap; }
+    .my-product-search button.visible { display:block; }
+    .my-product-entry { border:1px solid #f0e2d7; border-radius:18px; padding:14px; background:linear-gradient(135deg,#fff7f3,#fff 72%); box-shadow:0 12px 26px rgba(97,55,32,.05); }
+    .my-product-entry-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .my-product-entry-head strong { display:block; color:#111827; font-size:16px; }
+    .my-product-entry-head span { display:block; margin-top:4px; color:#7a8494; font-size:12px; line-height:1.45; }
+    .my-product-entry textarea { min-height:76px; resize:vertical; background:rgba(255,255,255,.92); }
+    .my-product-entry-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    #saveMyProductBtn { display:none; }
+    #saveMyProductBtn.visible { display:inline-flex; }
+    .my-product-preview { display:none; grid-template-columns:64px minmax(0,1fr); gap:10px; margin-top:10px; border-radius:14px; background:rgba(255,255,255,.82); border:1px solid #eef1f5; padding:10px; }
+    .my-product-preview.visible { display:grid; }
+    .my-product-preview img { width:64px; height:64px; border-radius:12px; object-fit:cover; background:#f3f4f6; }
+    .my-product-preview strong { display:block; font-size:14px; line-height:1.35; color:#111827; }
+    .my-product-preview span { display:block; margin-top:5px; color:#6b7280; font-size:12px; line-height:1.45; }
+    .my-product-supplement { grid-column:1 / -1; display:grid; gap:10px; margin-top:2px; padding-top:10px; border-top:1px dashed #e5e7eb; }
+    .my-product-supplement label { display:grid; gap:6px; color:#374151; font-size:13px; font-weight:850; }
+    .my-product-supplement input { width:100%; border:1px solid #e5e7eb; border-radius:12px; background:#fff; padding:10px 12px; font:inherit; }
+    .my-product-supplement .hint { color:#8a94a6; font-size:12px; line-height:1.45; font-weight:500; }
+    .my-product-candidates { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .my-product-candidate { border:2px solid transparent; border-radius:12px; padding:3px; background:#f6f7fb; cursor:pointer; }
+    .my-product-candidate.selected { border-color:#6b7cff; background:#eef1ff; }
+    .my-product-candidate img { width:100%; aspect-ratio:1; height:auto; border-radius:9px; object-fit:cover; display:block; }
+    .my-product-candidate span { margin-top:3px; text-align:center; font-size:11px; color:#6b7280; }
+    .my-products-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .my-product-card { display:block; overflow:hidden; border:1px solid #eef1f5; border-radius:18px; background:#fff; color:#111827; text-decoration:none; box-shadow:0 10px 24px rgba(15,23,42,.045); }
+    .my-product-card.recommended { border-color:#f1d28a; background:linear-gradient(180deg,#fffdf7,#fff); box-shadow:0 12px 28px rgba(185,133,19,.10); }
+    .my-product-card.private { border-color:#dbeafe; background:linear-gradient(180deg,#f8fbff,#fff); }
+    .my-product-cover { position:relative; width:100%; aspect-ratio:1 / 1; background:linear-gradient(135deg,#f1f5f9,#e5e7eb); overflow:hidden; }
+    .my-product-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    .my-product-placeholder { width:100%; height:100%; display:grid; place-items:center; padding:14px; color:#94a3b8; font-size:13px; text-align:center; }
+    .my-product-status { position:absolute; left:8px; top:8px; border-radius:999px; padding:5px 9px; font-size:11px; font-weight:950; box-shadow:0 8px 18px rgba(15,23,42,.12); }
+    .my-product-status.recommended { background:linear-gradient(135deg,#f59e0b,#f97316); color:#fff; }
+    .my-product-status.private { background:rgba(30,64,175,.90); color:#fff; }
+    .bottom-nav { position:fixed; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:max(10px, env(safe-area-inset-bottom)); z-index:70; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; max-width:620px; margin:0 auto; padding:8px; border:1px solid rgba(255,255,255,.86); border-radius:26px; background:rgba(255,255,255,.84); backdrop-filter:blur(18px); box-shadow:0 -4px 28px rgba(43,31,22,.10), 0 12px 34px rgba(43,31,22,.10); }
+    .bottom-nav button { position:relative; display:grid; place-items:center; gap:4px; min-height:54px; border:0; border-radius:20px; background:transparent; color:#7a8494; cursor:pointer; font-size:12px; font-weight:850; transition:transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease; }
+    .bottom-nav button strong { width:28px; height:26px; display:grid; place-items:center; font-size:18px; line-height:1; color:inherit; transition:transform .18s ease, color .18s ease; }
+    .bottom-nav button strong .iconfont-svg { width:22px; height:22px; }
+    .bottom-nav button span { line-height:1; letter-spacing:0; }
+    .bottom-nav button:active { transform:scale(.97); }
+    .bottom-nav button.active { color:#d85b47; background:linear-gradient(135deg,#fff3ef,#fff); box-shadow:0 8px 18px rgba(216,91,71,.10); }
+    .bottom-nav button.active strong { transform:translateY(-2px); }
+    .my-product-body { padding:10px; }
+    .my-product-title { height:38px; overflow:hidden; color:#111827; font-size:14px; font-weight:950; line-height:1.35; }
+    .my-product-meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .my-product-meta span { max-width:100%; border-radius:999px; background:#f3f4f6; color:#6b7280; padding:4px 7px; font-size:11px; font-weight:850; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .my-product-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; color:#8a94a6; font-size:11px; }
+    .my-products-loader { padding:16px 0 4px; text-align:center; color:#8a94a6; font-size:13px; }
+    .certificate-list-card { display:block; border:1px solid #ead9a2; border-radius:18px; padding:15px; color:#111827; text-decoration:none; background:linear-gradient(135deg,#fffaf0,#fff,#f7fbff); box-shadow:0 10px 26px rgba(80,64,24,.07); }
+    .certificate-list-card strong { display:block; font-size:16px; line-height:1.45; }
+    .certificate-list-card p { margin:8px 0 0; color:#697386; font-size:13px; line-height:1.6; }
+    .certificate-preview { position:relative; overflow:hidden; border:1px solid #d6c07f; border-radius:18px; padding:26px 18px; background:linear-gradient(135deg,#fffaf2,#fff,#f8fbff); box-shadow:0 18px 42px rgba(80,64,24,.12); text-align:center; }
+    .certificate-preview::before { content:""; position:absolute; inset:13px; border:1px solid rgba(189,166,109,.65); border-radius:14px; pointer-events:none; }
+    .certificate-preview > * { position:relative; z-index:1; }
+    .certificate-preview h2 { margin:10px 0 2px; color:#061329; font-size:34px; letter-spacing:3px; }
+    .certificate-preview .en { color:#b29a5f; font-family:Georgia,serif; font-size:12px; letter-spacing:4px; }
+    .certificate-preview .grant { margin-top:26px; color:#252525; font-size:16px; }
+    .certificate-preview .name { margin:8px 0 20px; color:#061329; font-size:30px; font-weight:950; line-height:1.25; }
+    .certificate-preview .honor { color:#061329; font-size:20px; font-weight:950; line-height:1.7; }
+    .certificate-preview .blessing { margin:14px 0; color:#4a5263; font-size:14px; line-height:1.7; }
+    .certificate-preview .meta { margin-top:16px; color:#4a5263; font-size:13px; line-height:1.8; }
+    .certificate-preview .version { margin-top:8px; text-align:right; color:#697386; font-size:12px; }
+    .certificate-image-preview { display:block; width:100%; max-width:900px; margin:0 auto; border-radius:14px; border:1px solid #eadfbd; box-shadow:0 16px 34px rgba(50,45,35,.13); background:#fffaf2; }
+    .certificate-image-status { margin-top:10px; text-align:center; color:#697386; font-size:13px; }
+    .certificate-actions-row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    .certificate-actions-row > * { flex:1; min-width:110px; text-align:center; text-decoration:none; }
+    .month-sheet-head { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:17px 26px; border-bottom:1px solid #eef1f5; font-size:24px; }
+    .month-sheet-head button { border:0; background:transparent; font-size:24px; color:#111827; font-weight:400; }
+    .month-sheet-head button:first-child { justify-self:start; }
+    .month-sheet-head button:last-child { justify-self:end; color:#526079; }
+    .month-sheet-head span { min-width:40px; }
+    .month-picker { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:0; padding:22px 24px 64px; min-height:250px; }
+    .month-picker::before { content:""; position:absolute; left:24px; right:24px; top:50%; height:58px; transform:translateY(-50%); border-radius:14px; background:#f3f4f6; pointer-events:none; }
+    .month-column { position:relative; z-index:1; display:grid; align-content:center; gap:6px; max-height:210px; overflow:auto; scrollbar-width:none; }
+    .month-column::-webkit-scrollbar { display:none; }
+    .month-column button { border:0; background:transparent; border-radius:12px; min-height:48px; color:#b7bcc6; font-size:25px; font-weight:400; }
+    .month-column button.active { color:#111827; font-size:31px; }
+    .ms-mobile-select .ms-gray-layer { background:rgba(0,0,0,.38) !important; }
+    .ms-mobile-select .ms-content { border-radius:16px 16px 0 0; overflow:hidden; }
+    .ms-mobile-select .ms-btn-bar { height:58px; line-height:58px; border-bottom:1px solid #eef1f5; font-size:24px; }
+    .ms-mobile-select .ms-cancel,.ms-mobile-select .ms-ensure { height:58px; line-height:58px; width:82px; font-size:24px; font-weight:400; }
+    .ms-mobile-select .ms-cancel { color:#111827 !important; left:18px; text-align:left; }
+    .ms-mobile-select .ms-ensure { color:#526079 !important; right:18px; text-align:right; }
+    .ms-mobile-select .ms-title { font-size:0; }
+    .ms-mobile-select .ms-wheels,.ms-mobile-select .ms-wheel,.ms-mobile-select .ms-shadow-mask { height:200px; }
+    .ms-mobile-select .ms-panel { padding:8px 0 34px; }
+    .ms-mobile-select .ms-wheel { z-index:4; }
+    .ms-mobile-select .ms-select-container { position:relative; z-index:3; }
+    .ms-mobile-select .ms-select-line { top:80px; height:40px; border:0; border-radius:12px; background:#eef0f4; z-index:1; }
+    .ms-mobile-select .ms-select-container li { height:40px; line-height:40px; color:#b6bcc7; font-size:25px; font-weight:400; text-shadow:0 0 0 transparent; transition:color .16s ease, font-size .16s ease, font-weight .16s ease; }
+    .ms-mobile-select .ms-select-container li.month-picker-active { color:#111827; font-size:28px; font-weight:700; }
+    .ms-mobile-select .ms-shadow-mask { z-index:3; background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.88) 25%,rgba(255,255,255,0) 39%,rgba(255,255,255,0) 61%,rgba(255,255,255,.88) 75%,#fff 100%); opacity:.52; }
+    .ms-mobile-select .ms-select-line + .ms-shadow-mask,
+    .ms-mobile-select .ms-panel .ms-shadow-mask { pointer-events:none; }
+    .admin-grid { display:grid; gap:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { border-bottom:1px solid var(--line); padding:10px 6px; text-align:left; vertical-align:top; }
+    th { color:#6b7280; font-weight:850; }
+    select { border:1px solid var(--line); border-radius:10px; padding:7px 8px; background:#fff; }
+    .empty { padding:22px 12px; text-align:center; color:#8a94a6; background:#fff; border:1px dashed #d8dde6; border-radius:14px; }
+    @media (max-width:520px) {
+      .page { padding:10px 10px 22px; }
+      .card { border-radius:16px; padding:14px; }
+      th:nth-child(3), td:nth-child(3) { display:none; }
+      .label-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .ledger-page,.ledger-detail { margin:-10px -10px -22px; }
+      .ledger-row { grid-template-columns:50px minmax(0,1fr) auto; gap:10px; padding:15px 14px; }
+      .ledger-source { font-size:15px; }
+      .ledger-delta { font-size:20px; }
+      .ledger-balance { font-size:13px; }
+      .task-card { grid-template-columns:auto 1fr; }
+      .task-card a { grid-column:2; justify-self:start; }
+      .my-products-grid { gap:10px; }
+      .my-product-body { padding:9px; }
+      .my-product-title { font-size:13px; }
+      .reward-admin-table th:nth-child(3),
+      .reward-admin-table td:nth-child(3) { display:table-cell; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top">
+      <button class="back" id="backBtn" type="button">返回</button>
+      <div class="title" id="pageTitle">会员中心</div>
+    </div>
+    <section class="card" id="profileCard">
+      <div class="profile-head">
+        <div class="avatar" id="avatarBox">会</div>
+        <div>
+          <h1 id="memberName">会员</h1>
+          <p id="memberMeta">正在读取会员信息...</p>
+        </div>
+      </div>
+    </section>
+    <section id="content"></section>
+  </main>
+  <nav class="bottom-nav" aria-label="底部功能栏">
+    <button type="button" data-nav-url="/"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-zhuye"></use></svg></strong><span>主页</span></button>
+    <button type="button" data-nav-url="/products.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-gouwu"></use></svg></strong><span>产品</span></button>
+    <button type="button" data-nav-url="/gift.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-jiangjinbi"></use></svg></strong><span>奖金池</span></button>
+    <button class="active" type="button" data-nav-url="/member.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-wode"></use></svg></strong><span>我的</span></button>
+  </nav>
+  <div class="crop-modal" id="cropModal">
+    <div class="crop-panel">
+      <div class="crop-head">
+        <strong>裁剪头像</strong>
+        <button class="secondary" id="cropCancelBtn" type="button">取消</button>
+      </div>
+      <div class="crop-stage"><img id="cropImage" alt=""></div>
+      <div class="crop-actions">
+        <button class="secondary" id="cropResetBtn" type="button">重新选择</button>
+        <button class="primary" id="cropConfirmBtn" type="button">使用头像</button>
+      </div>
+    </div>
+  </div>
+  <script src="/assets/vendor/cropperjs/cropper.min.js"></script>
+  <script src="/assets/vendor/mobile-select/mobile-select.iife.min.js"></script>
+  <script src="/assets/vendor/iconfont/font_5193450.js"></script>
+  <script src="/assets/vendor/iconfont/font_5193474.js"></script>
+  <script>
+    const tab = new URLSearchParams(location.search).get("tab") || "home";
+    const titles = {
+      home: "会员中心",
+      profile: "个人信息设置",
+      addresses: "收货地址",
+      contribution: "贡献值明细",
+      "contribution-detail": "贡献值明细",
+      orders: "我的购买记录",
+      products: "我的产品",
+      certificates: "我的证书",
+      "certificate-detail": "我的证书",
+      friends: "我的朋友",
+      rewards: "我的奖励",
+      tasks: "攒贡献",
+      admin: "设置管理"
+    };
+    const content = document.getElementById("content");
+    let cropper = null;
+    let avatarBlob = null;
+    let avatarObjectUrl = "";
+    let addressAreaData = null;
+    let selectedAddressArea = { province: "", city: "", district: "" };
+    let selectedAddressLatLng = { latitude: "", longitude: "" };
+    let addressMap = null;
+    let addressMarker = null;
+    let amapLoaderPromise = null;
+    let amapGeocoder = null;
+    let amapPlaceSearch = null;
+    let amapAutoComplete = null;
+    let addressCandidateRows = [];
+    let addressMoveTimer = null;
+    let addressSearchTimer = null;
+    let addressSuppressMapUntil = 0;
+    let myProductsScrollHandler = null;
+    let myProductsVisibleCount = 10;
+    const AMAP_KEY = "e54d5661918309020ee893825305eb35";
+    const AMAP_SECURITY_CODE = "9afd7c64259a4eba913e0297ca1e0aa4";
+    const CITY_DISTRICTS = {
+      "北京": ["东城区", "西城区", "朝阳区", "海淀区", "丰台区", "石景山区", "通州区", "昌平区", "大兴区", "顺义区", "房山区", "门头沟区", "怀柔区", "平谷区", "密云区", "延庆区"],
+      "上海": ["黄浦区", "徐汇区", "长宁区", "静安区", "普陀区", "虹口区", "杨浦区", "浦东新区", "闵行区", "宝山区", "嘉定区", "松江区", "青浦区", "奉贤区", "金山区", "崇明区"],
+      "广州": ["越秀区", "海珠区", "荔湾区", "天河区", "白云区", "黄埔区", "番禺区", "花都区", "南沙区", "增城区", "从化区"],
+      "深圳": ["福田区", "罗湖区", "南山区", "宝安区", "龙岗区", "盐田区", "龙华区", "坪山区", "光明区", "大鹏新区"],
+      "杭州": ["上城区", "拱墅区", "西湖区", "滨江区", "萧山区", "余杭区", "临平区", "钱塘区", "富阳区", "临安区"],
+      "成都": ["锦江区", "青羊区", "金牛区", "武侯区", "成华区", "龙泉驿区", "青白江区", "新都区", "温江区", "双流区", "郫都区", "新津区"],
+      "重庆": ["渝中区", "江北区", "南岸区", "九龙坡区", "沙坪坝区", "渝北区", "巴南区", "北碚区", "大渡口区", "两江新区"],
+      "武汉": ["江岸区", "江汉区", "硚口区", "汉阳区", "武昌区", "青山区", "洪山区", "东西湖区", "汉南区", "蔡甸区", "江夏区", "黄陂区", "新洲区"],
+      "南京": ["玄武区", "秦淮区", "建邺区", "鼓楼区", "浦口区", "栖霞区", "雨花台区", "江宁区", "六合区", "溧水区", "高淳区"],
+      "苏州": ["姑苏区", "虎丘区", "吴中区", "相城区", "吴江区", "工业园区", "常熟市", "张家港市", "昆山市", "太仓市"],
+      "佛山": ["禅城区", "南海区", "顺德区", "三水区", "高明区"],
+      "东莞": ["莞城区", "东城区", "南城区", "万江区", "松山湖", "长安镇", "虎门镇", "厚街镇", "常平镇", "寮步镇"],
+      "其他": ["其他地区"]
+    };
+    const CITY_PROVINCES = {
+      "北京": "北京市", "上海": "上海市", "重庆": "重庆市", "广州": "广东省", "深圳": "广东省",
+      "佛山": "广东省", "东莞": "广东省", "杭州": "浙江省", "成都": "四川省", "武汉": "湖北省",
+      "南京": "江苏省", "苏州": "江苏省", "其他": ""
+    };
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    const displayMemberName = user => user?.display_name || user?.nickname || (user?.member_no ? `用户昵称${user.member_no}` : "") || "会员";
+    const params = new URLSearchParams(location.search);
+    const dateOnly = value => {
+      if (!value) return "-";
+      const parsed = new Date(value);
+      if (!Number.isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        return `${y}/${m}/${d}`;
+      }
+      return String(value).slice(0, 10).replaceAll("-", "/");
+    };
+    const dateTimeText = value => {
+      if (!value) return "-";
+      const parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) return String(value).replace("T", " ").slice(0, 19);
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, "0");
+      const d = String(parsed.getDate()).padStart(2, "0");
+      const h = String(parsed.getHours()).padStart(2, "0");
+      const min = String(parsed.getMinutes()).padStart(2, "0");
+      const s = String(parsed.getSeconds()).padStart(2, "0");
+      return `${y}年${m}月${d}日 ${h}:${min}:${s}`;
+    };
+    const monthKey = value => {
+      const parsed = value ? new Date(value) : new Date();
+      const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    };
+    const monthLabel = key => {
+      const [year, month] = String(key || monthKey()).split("-");
+      return `${Number(year)}年${Number(month)}月`;
+    };
+    const reDigits = value => String(value || "").replace(/\D+/g, "");
+    const moneyText = value => {
+      const number = Number(value || 0);
+      return Number.isFinite(number) ? number.toFixed(2) : String(value || "0.00");
+    };
+    const monthDayTime = value => {
+      const parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) return dateOnly(value);
+      return `${parsed.getMonth() + 1}月${parsed.getDate()}日 ${String(parsed.getHours()).padStart(2, "0")}:${String(parsed.getMinutes()).padStart(2, "0")}`;
+    };
+    const daysSince = value => {
+      if (!value) return 0;
+      const start = new Date(value);
+      if (Number.isNaN(start.getTime())) return 0;
+      return Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000) + 1);
+    };
+    async function api(url, options = {}) {
+      const resp = await fetch(url, { credentials:"include", headers:{ ...(options.body && !(options.body instanceof FormData) ? { "Content-Type":"application/json" } : {}) }, ...options });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data.ok === false) throw new Error(data.message || `请求失败：${resp.status}`);
+      return data;
+    }
+    async function copyText(text, statusId, successText = "复制成功。") {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const input = document.createElement("input");
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      const status = document.getElementById(statusId);
+      if (status) {
+        status.textContent = successText;
+        status.className = "status ok";
+      }
+    }
+    function renderProfile(user, dashboard) {
+      const name = displayMemberName(user);
+      document.getElementById("memberName").textContent = name;
+      document.getElementById("memberMeta").textContent = `ID ${user.member_no || "-"} · ${user.level_name || "普通会员"} · 已注册 ${daysSince(user.created_at)} 天 · 本月贡献值 ${dashboard.current_month_contribution ?? user.contribution_value ?? 0}`;
+      const avatar = document.getElementById("avatarBox");
+      avatar.innerHTML = user.avatar_url ? `<img src="${escapeHTML(user.avatar_url)}" alt="">` : escapeHTML(name.slice(0, 1).toUpperCase());
+    }
+    function item(title, meta) {
+      return `<div class="item"><strong>${escapeHTML(title)}</strong><p>${meta}</p></div>`;
+    }
+    async function loadImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("图片读取失败")); };
+        img.src = url;
+      });
+    }
+    async function prepareImage(file) {
+      if (!file || !String(file.type || "").startsWith("image/")) return file;
+      if (file.size > 35 * 1024 * 1024) throw new Error("头像超过 35MB，请换一张图片。");
+      const img = await loadImageFile(file);
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+      canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+      const ctx = canvas.getContext("2d", { alpha:false });
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .88));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], "avatar-compressed.jpg", { type:"image/jpeg", lastModified:Date.now() });
+    }
+    function renderProfileForm(user) {
+      content.innerHTML = `<section class="card">
+        <div class="form">
+          <div class="avatar-edit">
+            <div class="avatar-preview" id="avatarPreview">${user.avatar_url ? `<img src="${escapeHTML(user.avatar_url)}" alt="">` : escapeHTML(displayMemberName(user).slice(0, 1).toUpperCase())}</div>
+            <div>
+              <button class="secondary" id="pickAvatarBtn" type="button">更换头像</button>
+              <div class="status">支持拖动裁剪，保存前会压缩成清晰头像。</div>
+            </div>
+          </div>
+          <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <label class="field-label">登录用户名<input class="readonly" value="${escapeHTML(user.username || "")}" readonly></label>
+          <label class="field-label">用户ID<input class="readonly" value="${escapeHTML(user.member_no || "")}" readonly></label>
+          <label class="field-label">昵称<input id="nicknameInput" value="${escapeHTML(user.nickname || user.display_name || "")}" placeholder="昵称"></label>
+          <button class="link-row" id="addressEntryBtn" type="button">
+            <div><strong>收货地址</strong><span id="addressEntryText">管理多个收货地址、默认地址和地址标签</span></div>
+            <b>›</b>
+          </button>
+          <button class="primary" id="saveBtn" type="button">保存个人信息</button>
+          <div class="status" id="saveStatus"></div>
+        </div>
+      </section>`;
+      document.getElementById("pickAvatarBtn").addEventListener("click", () => document.getElementById("avatarInput").click());
+      document.getElementById("avatarPreview").addEventListener("click", () => document.getElementById("avatarInput").click());
+      document.querySelector(".avatar-preview").style.cursor = "pointer";
+      document.getElementById("avatarInput").addEventListener("change", event => openCropper(event.target.files?.[0]));
+      document.getElementById("addressEntryBtn").addEventListener("click", () => location.href = "/member.html?tab=addresses");
+      refreshAddressEntryText();
+      document.getElementById("saveBtn").addEventListener("click", async () => {
+        const status = document.getElementById("saveStatus");
+        status.textContent = "正在保存...";
+        status.className = "status";
+        try {
+          const form = new FormData();
+          form.append("nickname", document.getElementById("nicknameInput").value.trim());
+          if (avatarBlob) form.append("avatar", avatarBlob, "avatar.jpg");
+          const data = await api("/api/member/profile", { method:"POST", body:form });
+          renderProfile(data.user || user);
+          avatarBlob = null;
+          status.textContent = "已保存。";
+          status.className = "status ok";
+        } catch (error) {
+          status.textContent = error.message;
+          status.className = "status error";
+        }
+      });
+    }
+    function setupLocationSelectors(cityValue, districtValue) {
+      const cityInput = document.getElementById("cityInput");
+      const districtInput = document.getElementById("districtInput");
+      const cityNames = Object.keys(CITY_DISTRICTS);
+      const selectedCity = cityNames.includes(cityValue) ? cityValue : (cityValue ? "其他" : "");
+      cityInput.innerHTML = `<option value="">请选择城市</option>` + cityNames.map(city => `<option value="${escapeHTML(city)}"${city === selectedCity ? " selected" : ""}>${escapeHTML(city)}</option>`).join("");
+      const renderDistricts = () => {
+        const city = cityInput.value;
+        const districts = CITY_DISTRICTS[city] || [];
+        const selectedDistrict = districts.includes(districtValue) ? districtValue : "";
+        districtInput.innerHTML = `<option value="">请选择地区</option>` + districts.map(district => `<option value="${escapeHTML(district)}"${district === selectedDistrict ? " selected" : ""}>${escapeHTML(district)}</option>`).join("");
+      };
+      cityInput.addEventListener("change", () => {
+        districtValue = "";
+        renderDistricts();
+      });
+      renderDistricts();
+    }
+    async function openCropper(file) {
+      if (!file) return;
+      const status = document.getElementById("saveStatus");
+      try {
+        const prepared = await prepareImage(file);
+        if (avatarObjectUrl) URL.revokeObjectURL(avatarObjectUrl);
+        avatarObjectUrl = URL.createObjectURL(prepared);
+        const image = document.getElementById("cropImage");
+        image.src = avatarObjectUrl;
+        document.getElementById("cropModal").classList.add("visible");
+        if (cropper) cropper.destroy();
+        cropper = new Cropper(image, {
+          aspectRatio: 1,
+          viewMode: 1,
+          dragMode: "move",
+          autoCropArea: .9,
+          background: false,
+          responsive: true,
+          guides: false
+        });
+      } catch (error) {
+        if (status) {
+          status.textContent = error.message;
+          status.className = "status error";
+        }
+      }
+    }
+    function closeCropper() {
+      document.getElementById("cropModal").classList.remove("visible");
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+    }
+    async function refreshAddressEntryText() {
+      const el = document.getElementById("addressEntryText");
+      if (!el) return;
+      try {
+        const data = await api("/api/member/addresses");
+        const addresses = data.addresses || [];
+        const def = addresses.find(a => a.is_default) || addresses[0];
+        el.textContent = def
+          ? `${def.receiver_name} ${def.mobile} · ${def.city}${def.district}${def.detail_address}`
+          : "还没有收货地址，点击添加";
+      } catch {
+        el.textContent = "点击管理收货地址";
+      }
+    }
+    async function renderAddresses() {
+      content.innerHTML = `<div class="address-top">
+        <button class="secondary" id="addressSearchBtn" type="button">搜索</button>
+        <button class="secondary" id="addressManageBtn" type="button">管理</button>
+        <button class="primary" id="addAddressBtn" type="button">新增地址</button>
+      </div><section class="card" id="addressList"><div class="empty">正在读取收货地址...</div></section>`;
+      document.getElementById("addAddressBtn").addEventListener("click", () => renderAddressForm());
+      document.getElementById("addressSearchBtn").addEventListener("click", () => renderAddressForm(null, true));
+      document.getElementById("addressManageBtn").addEventListener("click", () => addressStatus("点击每条地址右侧按钮可以编辑。", "ok"));
+      await loadAddressList();
+    }
+    function addressStatus(text, type = "") {
+      const el = document.getElementById("addressStatus");
+      if (el) {
+        el.textContent = text;
+        el.className = `status ${type}`;
+      }
+    }
+    async function loadAddressList() {
+      const box = document.getElementById("addressList");
+      const data = await api("/api/member/addresses");
+      const addresses = data.addresses || [];
+      box.innerHTML = addresses.length ? addresses.map(address => `
+        <div class="address-card">
+          <button class="edit" type="button" data-edit-address="${escapeHTML(address.id)}">✎</button>
+          <div class="region">${escapeHTML(address.province || "")} ${escapeHTML(address.city || "")} ${escapeHTML(address.district || "")} ${escapeHTML(address.street || "")}</div>
+          <div class="detail">${escapeHTML(address.detail_address || "")}</div>
+          <div class="person">${escapeHTML(address.receiver_name || "")}　${escapeHTML(address.mobile || "")}${address.is_default ? `<span class="tag">默认</span>` : ""}${address.address_label ? `<span class="tag">${escapeHTML(address.address_label)}</span>` : ""}</div>
+        </div>
+      `).join("") : `<div class="empty">还没有收货地址，点击右上角新增地址。</div>`;
+      box.querySelectorAll("[data-edit-address]").forEach(btn => {
+        const address = addresses.find(item => String(item.id) === String(btn.dataset.editAddress));
+        btn.addEventListener("click", () => renderAddressForm(address));
+      });
+    }
+    function parseSmartAddress(text) {
+      const raw = String(text || "").replace(/\s+/g, " ").trim();
+      const mobileMatch = raw.match(/1[3-9]\d{9}/);
+      const mobile = mobileMatch ? mobileMatch[0] : "";
+      let remain = raw.replace(mobile, " ").replace(/[，,]/g, " ").replace(/\s+/g, " ").trim();
+      const provinceMatch = remain.match(/(北京市|上海市|天津市|重庆市|[^省\s]{2,}省|[^区\s]{2,}自治区)/);
+      const province = provinceMatch ? provinceMatch[0] : "";
+      if (province) remain = remain.replace(province, " ").trim();
+      let city = Object.keys(CITY_DISTRICTS).find(name => remain.includes(name)) || "";
+      if (!city && province.includes("北京")) city = "北京";
+      if (!city && province.includes("上海")) city = "上海";
+      if (!city && province.includes("重庆")) city = "重庆";
+      if (city) remain = remain.replace(city, " ").trim();
+      const districts = CITY_DISTRICTS[city] || [];
+      const district = districts.find(name => remain.includes(name)) || "";
+      if (district) remain = remain.replace(district, " ").trim();
+      const nameMatch = remain.match(/^([\u4e00-\u9fa5A-Za-z]{2,8})(先生|女士)?\s+/);
+      const receiverName = nameMatch ? nameMatch[1] + (nameMatch[2] || "") : "";
+      if (receiverName) remain = remain.replace(nameMatch[0], " ").trim();
+      return { receiver_name: receiverName, mobile, province, city, district, street: "", detail_address: remain };
+    }
+    function renderAddressForm(address = null, focusSearch = false) {
+      const current = address || {};
+      selectedAddressArea = {
+        province: current.province || "",
+        city: current.city || "",
+        district: current.district || ""
+      };
+      selectedAddressLatLng = {
+        latitude: current.latitude || "",
+        longitude: current.longitude || ""
+      };
+      content.innerHTML = `<section class="card address-form">
+        <div class="map-box">
+          <div id="addressMap"></div>
+          <div class="map-tip">拖动地图，精准定位地址</div>
+          <div class="poi-card">
+            <div id="poiList">
+              <div class="poi-row">
+                <div><p>${current.latitude && current.longitude ? "已选择地图位置" : "拖动地图或搜索地址"}</p><strong>${escapeHTML(current.detail_address || "搜索地址，或使用智能粘贴")}</strong></div>
+                <button class="poi-use" type="button" disabled>使用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form">
+          <div class="search-row">
+            <input id="addressSearchInput" placeholder="搜索地址，更快填写" value="${escapeHTML(current.detail_address || "")}">
+            <button class="secondary" id="smartPasteBtn" type="button">智能粘贴</button>
+          </div>
+          <div class="paste-box" id="pasteBox">
+            <textarea id="pasteTextInput" placeholder="粘贴完整收货信息，例如：张三 13800138000 广东省深圳市宝安区新安街道甲岸路1号"></textarea>
+            <button class="primary" id="parsePasteBtn" type="button">识别并填入</button>
+          </div>
+          <label class="field-label">所在地区<button class="area-trigger" id="areaPickerBtn" type="button"><span id="areaPickerText">请选择省市区</span><b>›</b></button></label>
+          <label class="field-label">详细地址与门牌号<input id="detailAddressInput" value="${escapeHTML(current.detail_address || "")}" placeholder="例如：甲岸路新锦安壹号公馆1C301"></label>
+          <label class="field-label">收货人名字<input id="receiverNameInput" value="${escapeHTML(current.receiver_name || "")}" placeholder="收货人姓名"></label>
+          <label class="field-label">手机号<input id="addressMobileInput" value="${escapeHTML(current.mobile || "")}" inputmode="numeric" maxlength="11" placeholder="11位手机号"></label>
+          <div class="default-row"><strong>默认地址</strong><input id="defaultAddressInput" type="checkbox"${current.is_default ? " checked" : ""}></div>
+          <div>
+            <strong>地址标签</strong>
+            <div class="label-row" id="addressLabelRow">
+              ${["家","公司","学校","父母","朋友","自定义"].map(label => `<button type="button" data-address-label="${label}"${current.address_label === label ? " class=\"active\"" : ""}>${label}</button>`).join("")}
+            </div>
+          </div>
+          <button class="primary" id="saveAddressBtn" type="button">保存地址</button>
+          ${current.id ? `<button class="secondary" id="deleteAddressBtn" type="button">删除地址</button>` : ""}
+          <button class="secondary" id="backAddressListBtn" type="button">返回地址列表</button>
+          <div class="status" id="addressStatus"></div>
+        </div>
+      </section>`;
+      updateAreaPickerText();
+      initAddressMap(current);
+      document.getElementById("areaPickerBtn").addEventListener("click", openAreaPicker);
+      let selectedLabel = current.address_label || "";
+      document.querySelectorAll("[data-address-label]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedLabel = btn.dataset.addressLabel;
+          document.querySelectorAll("[data-address-label]").forEach(item => item.classList.toggle("active", item === btn));
+        });
+      });
+      const mobileInput = document.getElementById("addressMobileInput");
+      mobileInput.addEventListener("input", () => mobileInput.value = mobileInput.value.replace(/\D+/g, "").slice(0, 11));
+      document.getElementById("addressSearchInput").addEventListener("input", event => {
+        const keyword = event.target.value.trim();
+        clearTimeout(addressSearchTimer);
+        if (keyword) {
+          addressSuppressMapUntil = Date.now() + 5000;
+          renderPoiCandidates([{ title: keyword, address: "正在搜索附近地址", source: "search-hint" }]);
+          if (keyword.length >= 3) addressSearchTimer = setTimeout(() => searchAddressOnMap(keyword), 650);
+        }
+      });
+      document.getElementById("addressSearchInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") searchAddressOnMap(event.currentTarget.value);
+      });
+      document.getElementById("smartPasteBtn").addEventListener("click", async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          document.getElementById("pasteTextInput").value = text || "";
+          document.getElementById("pasteBox").classList.add("visible");
+          if (text) fillAddressFromText(text);
+        } catch {
+          document.getElementById("pasteBox").classList.add("visible");
+          addressStatus("浏览器没有授权读取剪贴板，请手动粘贴后点击识别。", "");
+        }
+      });
+      document.getElementById("parsePasteBtn").addEventListener("click", () => fillAddressFromText(document.getElementById("pasteTextInput").value));
+      document.getElementById("backAddressListBtn").addEventListener("click", renderAddresses);
+      document.getElementById("saveAddressBtn").addEventListener("click", async () => {
+        const mobile = mobileInput.value.trim();
+        if (!/^1[3-9]\d{9}$/.test(mobile)) {
+          addressStatus("请填写正确的 11 位中国手机号。", "error");
+          return;
+        }
+        const payload = {
+          id: current.id || "",
+          receiver_name: document.getElementById("receiverNameInput").value.trim(),
+          mobile,
+          province: selectedAddressArea.province || CITY_PROVINCES[selectedAddressArea.city] || "",
+          city: selectedAddressArea.city,
+          district: selectedAddressArea.district,
+          street: "",
+          detail_address: document.getElementById("detailAddressInput").value.trim(),
+          address_label: selectedLabel,
+          latitude: selectedAddressLatLng.latitude,
+          longitude: selectedAddressLatLng.longitude,
+          is_default: document.getElementById("defaultAddressInput").checked
+        };
+        try {
+          addressStatus("正在保存地址...");
+          await api("/api/member/addresses", { method:"POST", body:JSON.stringify(payload) });
+          await renderAddresses();
+        } catch (error) {
+          addressStatus(error.message, "error");
+        }
+      });
+      document.getElementById("deleteAddressBtn")?.addEventListener("click", async () => {
+        if (!confirm("确定删除这个收货地址吗？")) return;
+        await api(`/api/member/addresses/${current.id}`, { method:"DELETE" });
+        await renderAddresses();
+      });
+      if (focusSearch) document.getElementById("addressSearchInput").focus();
+    }
+    function fillAddressFromText(text) {
+      const parsed = parseSmartAddress(text);
+      if (parsed.city) {
+        selectedAddressArea = {
+          province: parsed.province || CITY_PROVINCES[parsed.city] || "",
+          city: normalizeAreaName(parsed.city),
+          district: normalizeAreaName(parsed.district)
+        };
+        updateAreaPickerText();
+        flyMapToArea(selectedAddressArea.city);
+      }
+      if (parsed.receiver_name) document.getElementById("receiverNameInput").value = parsed.receiver_name;
+      if (parsed.mobile) document.getElementById("addressMobileInput").value = parsed.mobile;
+      if (parsed.detail_address) {
+        document.getElementById("detailAddressInput").value = parsed.detail_address;
+        document.getElementById("addressSearchInput").value = parsed.detail_address;
+        renderPoiCandidates([{
+          title: parsed.detail_address,
+          address: "智能粘贴识别结果",
+          province: selectedAddressArea.province,
+          city: selectedAddressArea.city,
+          district: selectedAddressArea.district
+        }]);
+      }
+      addressStatus("已智能识别，请确认后保存。", "ok");
+    }
+    function normalizeAreaName(name) {
+      return String(name || "").trim();
+    }
+    async function loadAreaData() {
+      if (addressAreaData) return addressAreaData;
+      try {
+        const resp = await fetch("/assets/vendor/province-city-level.min.json");
+        const data = await resp.json();
+        addressAreaData = data.map(province => {
+          const directCity = ["北京市", "上海市", "天津市", "重庆市"].includes(province.n);
+          return {
+            name: province.n,
+            children: directCity
+              ? [{ name: province.n, children: (province.d || []).map(area => ({ name: area.n })) }]
+              : (province.d || []).map(city => ({
+                name: city.n,
+                children: (city.d || []).map(area => ({ name: area.n }))
+              }))
+          };
+        });
+      } catch {
+        addressAreaData = Object.entries(CITY_DISTRICTS).map(([city, districts]) => ({
+          name: CITY_PROVINCES[city] || "其他",
+          children: [{ name: city, children: districts.map(name => ({ name })) }]
+        }));
+      }
+      return addressAreaData;
+    }
+    function updateAreaPickerText() {
+      const el = document.getElementById("areaPickerText");
+      if (!el) return;
+      const text = [selectedAddressArea.province, selectedAddressArea.city, selectedAddressArea.district].filter(Boolean).join(" ");
+      el.textContent = text || "请选择省市区";
+    }
+    async function openAreaPicker() {
+      const data = await loadAreaData();
+      let provinceIndex = Math.max(0, data.findIndex(item => item.name === selectedAddressArea.province));
+      let cityIndex = Math.max(0, (data[provinceIndex]?.children || []).findIndex(item => item.name === selectedAddressArea.city));
+      let districtIndex = Math.max(0, (data[provinceIndex]?.children?.[cityIndex]?.children || []).findIndex(item => item.name === selectedAddressArea.district));
+      let picker = document.getElementById("areaPickerMask");
+      if (!picker) {
+        document.body.insertAdjacentHTML("beforeend", `<div class="picker-mask" id="areaPickerMask">
+          <div class="area-picker">
+            <div class="area-picker-head"><button class="secondary" id="areaPickerCancel" type="button">取消</button><strong>选择所在地区</strong><button class="primary" id="areaPickerConfirm" type="button">确定</button></div>
+            <div class="area-picker-body"><div class="picker-col" id="provinceCol"></div><div class="picker-col" id="cityCol"></div><div class="picker-col" id="districtCol"></div></div>
+          </div>
+        </div>`);
+        picker = document.getElementById("areaPickerMask");
+      }
+      const render = () => {
+        const provinces = data;
+        const cities = provinces[provinceIndex]?.children || [];
+        const districts = cities[cityIndex]?.children || [];
+        document.getElementById("provinceCol").innerHTML = provinces.map((item, index) => `<button type="button" data-p="${index}" class="${index === provinceIndex ? "active" : ""}">${escapeHTML(item.name)}</button>`).join("");
+        document.getElementById("cityCol").innerHTML = cities.map((item, index) => `<button type="button" data-c="${index}" class="${index === cityIndex ? "active" : ""}">${escapeHTML(item.name)}</button>`).join("");
+        document.getElementById("districtCol").innerHTML = districts.map((item, index) => `<button type="button" data-d="${index}" class="${index === districtIndex ? "active" : ""}">${escapeHTML(item.name)}</button>`).join("");
+        document.querySelectorAll("[data-p]").forEach(btn => btn.addEventListener("click", () => {
+          provinceIndex = Number(btn.dataset.p);
+          cityIndex = 0;
+          districtIndex = 0;
+          render();
+        }));
+        document.querySelectorAll("[data-c]").forEach(btn => btn.addEventListener("click", () => {
+          cityIndex = Number(btn.dataset.c);
+          districtIndex = 0;
+          render();
+        }));
+        document.querySelectorAll("[data-d]").forEach(btn => btn.addEventListener("click", () => {
+          districtIndex = Number(btn.dataset.d);
+          render();
+        }));
+      };
+      render();
+      picker.classList.add("visible");
+      document.getElementById("areaPickerCancel").onclick = () => picker.classList.remove("visible");
+      document.getElementById("areaPickerConfirm").onclick = () => {
+        const province = data[provinceIndex];
+        const city = province?.children?.[cityIndex];
+        const district = city?.children?.[districtIndex];
+        selectedAddressArea = {
+          province: province?.name || "",
+          city: city?.name || "",
+          district: district?.name || ""
+        };
+        updateAreaPickerText();
+        picker.classList.remove("visible");
+        flyMapToArea(selectedAddressArea.city || selectedAddressArea.province);
+      };
+    }
+    function loadAMap() {
+      if (window.AMap) return Promise.resolve(window.AMap);
+      if (!AMAP_KEY) return Promise.reject(new Error("请先配置高德地图 Web JS API Key"));
+      if (amapLoaderPromise) return amapLoaderPromise;
+      if (AMAP_SECURITY_CODE) window._AMapSecurityConfig = { securityJsCode: AMAP_SECURITY_CODE };
+      amapLoaderPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(AMAP_KEY)}&plugin=AMap.Geocoder,AMap.PlaceSearch,AMap.AutoComplete,AMap.Geolocation`;
+        script.async = true;
+        script.onload = () => window.AMap ? resolve(window.AMap) : reject(new Error("高德地图加载失败"));
+        script.onerror = () => reject(new Error("高德地图加载失败"));
+        document.head.appendChild(script);
+      });
+      return amapLoaderPromise;
+    }
+    function renderAMapPlaceholder(message = "请配置高德 Web JS API Key 后启用地图选点") {
+      const container = document.getElementById("addressMap");
+      if (!container) return;
+      container.innerHTML = `<div class="amap-placeholder"><div><strong>高德地图待启用</strong><span>${escapeHTML(message)}</span></div></div>`;
+    }
+    function normalizeAMapPoint(point) {
+      if (!point) return null;
+      const lng = typeof point.getLng === "function" ? point.getLng() : point.lng;
+      const lat = typeof point.getLat === "function" ? point.getLat() : point.lat;
+      if (!Number.isFinite(Number(lng)) || !Number.isFinite(Number(lat))) return null;
+      return { lng: Number(lng), lat: Number(lat) };
+    }
+    function normalizeAddressComponent(component = {}) {
+      const cityValue = Array.isArray(component.city) ? "" : (component.city || "");
+      return {
+        province: component.province || "",
+        city: cityValue || component.province || "",
+        district: component.district || "",
+        township: component.township || ""
+      };
+    }
+    function parseAreaFromAddress(text) {
+      const value = String(text || "");
+      let province = "";
+      let city = "";
+      let district = "";
+      if (addressAreaData) {
+        for (const p of addressAreaData) {
+          if (!province && value.includes(p.name)) province = p.name;
+          for (const c of (p.children || [])) {
+            if (!city && value.includes(c.name)) {
+              province = province || p.name;
+              city = c.name;
+            }
+            for (const d of (c.children || [])) {
+              if (!district && value.includes(d.name)) {
+                province = province || p.name;
+                city = city || c.name;
+                district = d.name;
+                return { province, city, district };
+              }
+            }
+          }
+        }
+      }
+      const loose = value.match(/(北京市|上海市|天津市|重庆市|[^省\s]{2,}省|[^区\s]{2,}自治区)?\s*([^省市区县\s]{2,}市)?\s*([^省市区县\s]{2,}[区县])/);
+      if (loose) {
+        province = province || loose[1] || "";
+        city = city || loose[2] || "";
+        district = district || loose[3] || "";
+      }
+      const smart = parseSmartAddress(value);
+      province = province || smart.province || "";
+      city = city || smart.city || "";
+      district = district || smart.district || "";
+      return { province, city, district };
+    }
+    function makeCandidateFromRegeo(regeocode, point) {
+      const component = normalizeAddressComponent(regeocode?.addressComponent || {});
+      const formatted = regeocode?.formattedAddress || "";
+      return {
+        title: regeocode?.pois?.[0]?.name || component.township || formatted || "当前位置",
+        address: formatted,
+        province: component.province,
+        city: component.city,
+        district: component.district,
+        location: point,
+        source: "regeo"
+      };
+    }
+    function makeFallbackCandidates(regeocode, base) {
+      const component = normalizeAddressComponent(regeocode?.addressComponent || {});
+      const roads = (regeocode?.roads || []).map(road => ({
+        title: road.name || base.title,
+        address: base.address || [component.province, component.city, component.district].filter(Boolean).join(""),
+        province: base.province,
+        city: base.city,
+        district: base.district,
+        location: normalizeAMapPoint(road.location) || base.location,
+        source: "road"
+      }));
+      const crosses = (regeocode?.roadinters || []).map(item => ({
+        title: item.first_name && item.second_name ? `${item.first_name}与${item.second_name}交叉口` : (item.first_name || item.second_name || base.title),
+        address: base.address,
+        province: base.province,
+        city: base.city,
+        district: base.district,
+        location: normalizeAMapPoint(item.location) || base.location,
+        source: "cross"
+      }));
+      const areaName = [component.district, component.township].filter(Boolean).join("");
+      const areaCandidate = areaName ? [{
+        title: areaName,
+        address: base.address,
+        province: base.province,
+        city: base.city,
+        district: base.district,
+        location: base.location,
+        source: "area"
+      }] : [];
+      return [...roads, ...crosses, ...areaCandidate];
+    }
+    function makeCandidateFromPoi(poi, fallback = {}) {
+      const point = normalizeAMapPoint(poi.location || fallback.location);
+      return {
+        title: poi.name || fallback.title || "附近地址",
+        address: poi.address || fallback.address || "",
+        province: poi.pname || fallback.province || "",
+        city: poi.cityname || fallback.city || "",
+        district: poi.adname || fallback.district || "",
+        location: point || fallback.location,
+        source: "poi"
+      };
+    }
+    function makeCandidateFromTip(tip, fallback = {}) {
+      const point = normalizeAMapPoint(tip.location || fallback.location);
+      const parsedArea = parseAreaFromAddress(`${tip.district || ""}${tip.address || ""}${tip.name || ""}`);
+      return {
+        title: tip.name || fallback.title || "搜索结果",
+        address: tip.address || tip.district || fallback.address || "",
+        province: parsedArea.province || fallback.province || "",
+        city: parsedArea.city || fallback.city || "",
+        district: parsedArea.district || fallback.district || "",
+        location: point || fallback.location,
+        source: "tip"
+      };
+    }
+    function renderPoiCandidates(rows = []) {
+      const list = document.getElementById("poiList");
+      if (!list) return;
+      const seen = new Set();
+      addressCandidateRows = rows.filter(row => {
+        const key = `${row.title || ""}|${row.address || ""}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return row.title || row.address;
+      }).slice(0, 4);
+      if (!addressCandidateRows.length) {
+        list.innerHTML = `<div class="poi-row"><div><p>暂无附近地址</p><strong>拖动地图或搜索地址</strong></div><button class="poi-use" type="button" disabled>使用</button></div>`;
+        return;
+      }
+      list.innerHTML = addressCandidateRows.map((row, index) => `
+        <div class="poi-row">
+          <div><p>${escapeHTML(row.address || "附近地址")}</p><strong>${escapeHTML(row.title || row.address || "当前位置")}</strong></div>
+          <button class="poi-use" type="button" data-poi-index="${index}">使用</button>
+        </div>`).join("");
+      list.querySelectorAll("[data-poi-index]").forEach(btn => {
+        btn.addEventListener("click", () => applyAddressCandidate(addressCandidateRows[Number(btn.dataset.poiIndex)]));
+      });
+    }
+    function renderSearchFallbackCandidates(text) {
+      const parsed = parseAreaFromAddress(text);
+      const baseArea = [parsed.province, parsed.city, parsed.district].filter(Boolean).join("");
+      const detail = baseArea ? text.replace(baseArea, "").trim() || text : text;
+      renderPoiCandidates([
+        {
+          title: detail,
+          address: baseArea,
+          province: parsed.province,
+          city: parsed.city,
+          district: parsed.district,
+          source: "manual-search"
+        },
+        {
+          title: `${detail} 附近`,
+          address: baseArea || "可点击使用后再补充门牌号",
+          province: parsed.province,
+          city: parsed.city,
+          district: parsed.district,
+          source: "manual-search"
+        },
+        {
+          title: `${detail} 门牌号`,
+          address: baseArea || "请确认详细地址",
+          province: parsed.province,
+          city: parsed.city,
+          district: parsed.district,
+          source: "manual-search"
+        }
+      ]);
+    }
+    function applyAddressCandidate(candidate) {
+      if (!candidate) return;
+      const area = {
+        province: candidate.province || "",
+        city: candidate.city || "",
+        district: candidate.district || ""
+      };
+      const parsedArea = (!area.city || !area.district) ? parseAreaFromAddress(`${candidate.address || ""}${candidate.title || ""}`) : {};
+      selectedAddressArea = {
+        province: area.province || parsedArea.province || "",
+        city: area.city || parsedArea.city || "",
+        district: area.district || parsedArea.district || ""
+      };
+      updateAreaPickerText();
+      const detail = [candidate.address, candidate.title].filter(Boolean).join(candidate.address?.includes(candidate.title) ? "" : " ");
+      const detailInput = document.getElementById("detailAddressInput");
+      const searchInput = document.getElementById("addressSearchInput");
+      const finalDetail = candidate.source === "manual-search" ? (candidate.title || detail) : detail;
+      if (detailInput) detailInput.value = finalDetail.trim();
+      if (searchInput) searchInput.value = finalDetail.trim();
+      if (candidate.location) {
+        updateAddressPoint(candidate.location, "已使用地图地址", false);
+        if (addressMap?.setZoomAndCenter) addressMap.setZoomAndCenter(16, [candidate.location.lng, candidate.location.lat]);
+      }
+      addressStatus("已填入地图选择的地址。", "ok");
+    }
+    function updateAddressPoint(point, label = "已选择地图位置", loadCandidates = true) {
+      const normalized = normalizeAMapPoint(point);
+      if (!normalized) return;
+      selectedAddressLatLng = {
+        latitude: normalized.lat.toFixed(7),
+        longitude: normalized.lng.toFixed(7)
+      };
+      if (addressMarker) addressMarker.setPosition([normalized.lng, normalized.lat]);
+      if (loadCandidates) loadNearbyAddressCandidates(normalized, label);
+    }
+    async function loadNearbyAddressCandidates(point, label = "已选择地图位置") {
+      const normalized = normalizeAMapPoint(point);
+      if (!normalized || !amapGeocoder) return;
+      const AMap = await loadAMap();
+      const runPlaceSearch = (base, extraRows = []) => {
+        if (!amapPlaceSearch) {
+          amapPlaceSearch = new AMap.PlaceSearch({
+            city: selectedAddressArea.city || "全国",
+            pageSize: 6,
+            pageIndex: 1,
+            extensions: "all"
+          });
+        }
+        amapPlaceSearch.searchNearBy("小区", [normalized.lng, normalized.lat], 1200, (poiStatus, poiResult) => {
+          const nearbyPois = (poiResult?.poiList?.pois || []).map(poi => makeCandidateFromPoi(poi, base));
+          if (nearbyPois.length) {
+            renderPoiCandidates([...nearbyPois, ...extraRows, base]);
+            return;
+          }
+          amapPlaceSearch.searchNearBy("大厦", [normalized.lng, normalized.lat], 1200, (officeStatus, officeResult) => {
+            const officePois = (officeResult?.poiList?.pois || []).map(poi => makeCandidateFromPoi(poi, base));
+            renderPoiCandidates([...officePois, ...extraRows, base]);
+          });
+        });
+      };
+      amapGeocoder.getAddress([normalized.lng, normalized.lat], (status, result) => {
+        if (status !== "complete") {
+          runPlaceSearch({ title: "当前位置", address: label, location: normalized });
+          return;
+        }
+        const regeocode = result?.regeocode || {};
+        const base = makeCandidateFromRegeo(regeocode, normalized);
+        const pois = (regeocode.pois || []).map(poi => makeCandidateFromPoi(poi, base));
+        const fallbackRows = makeFallbackCandidates(regeocode, base);
+        if (pois.length >= 3) {
+          renderPoiCandidates([...pois, ...fallbackRows, base]);
+          return;
+        }
+        runPlaceSearch(base, [...pois, ...fallbackRows]);
+      });
+    }
+    async function initAddressMap(current = {}) {
+      await new Promise(resolve => setTimeout(resolve, 80));
+      const container = document.getElementById("addressMap");
+      if (!container) return;
+      if (!AMAP_KEY) {
+        renderAMapPlaceholder();
+        return;
+      }
+      try {
+        addressSuppressMapUntil = Date.now() + 6000;
+        const AMap = await loadAMap();
+        container.innerHTML = "";
+        if (addressMap?.destroy) addressMap.destroy();
+        addressMap = null;
+        addressMarker = null;
+        const lat = Number(current.latitude || 22.5533);
+        const lng = Number(current.longitude || 113.8831);
+        const center = [lng, lat];
+        addressMap = new AMap.Map(container, {
+          zoom: current.latitude ? 16 : 12,
+          center,
+          resizeEnable: true,
+          viewMode: "2D"
+        });
+        addressMarker = new AMap.Marker({
+          position: center,
+          content: '<div class="map-pin"></div>',
+          offset: new AMap.Pixel(-16, -32),
+          zIndex: 30
+        });
+        addressMap.add(addressMarker);
+        amapGeocoder = new AMap.Geocoder({ city: selectedAddressArea.city || "全国", radius: 800, extensions: "all" });
+        addressMap.on("click", event => updateAddressPoint(event.lnglat, "已选择地图位置"));
+        container.addEventListener("click", event => {
+          if (event.target.closest(".poi-card,.map-tip")) return;
+          const rect = container.getBoundingClientRect();
+          const pixel = new AMap.Pixel(event.clientX - rect.left, event.clientY - rect.top);
+          const point = addressMap.containerToLngLat ? addressMap.containerToLngLat(pixel) : addressMap.pixelToLngLat(pixel);
+          updateAddressPoint(point, "已选择地图位置");
+        });
+        addressMap.on("moveend", () => {
+          if (Date.now() < addressSuppressMapUntil) return;
+          clearTimeout(addressMoveTimer);
+          addressMoveTimer = setTimeout(() => updateAddressPoint(addressMap.getCenter(), "已定位地图中心"), 260);
+        });
+        loadNearbyAddressCandidates({ lng, lat }, current.latitude ? "已选择地图位置" : "当前位置附近地址");
+      } catch (error) {
+        renderAMapPlaceholder(error.message || "高德地图加载失败");
+      }
+    }
+    async function flyMapToArea(keyword) {
+      if (!keyword) return;
+      const known = {
+        "深圳市": [114.0579, 22.5431], "广州市": [113.2644, 23.1291], "北京市": [116.4074, 39.9042],
+        "上海市": [121.4737, 31.2304], "杭州市": [120.1551, 30.2741], "成都市": [104.0668, 30.5728],
+        "武汉市": [114.3055, 30.5928], "南京市": [118.7969, 32.0603], "苏州市": [120.5853, 31.2989]
+      };
+      const point = known[keyword] || known[keyword.replace(/省|自治区|市/g, "") + "市"];
+      if (point && addressMap?.setZoomAndCenter) addressMap.setZoomAndCenter(12, point);
+    }
+    async function searchAddressOnMap(keyword) {
+      const text = String(keyword || "").trim();
+      if (!text) return;
+      if (!AMAP_KEY) {
+        renderAMapPlaceholder("配置高德 Key 后可搜索并选择地图位置");
+        return;
+      }
+      try {
+        const AMap = await loadAMap();
+        if (!addressMap) return;
+        if (!amapGeocoder) amapGeocoder = new AMap.Geocoder({ city: selectedAddressArea.city || "全国", radius: 800, extensions: "all" });
+        if (!amapPlaceSearch) {
+          amapPlaceSearch = new AMap.PlaceSearch({
+            city: selectedAddressArea.city || "全国",
+            pageSize: 6,
+            pageIndex: 1,
+            extensions: "all"
+          });
+        }
+        if (!amapAutoComplete) {
+          amapAutoComplete = new AMap.AutoComplete({ city: selectedAddressArea.city || "全国", citylimit: false });
+        }
+        const query = [selectedAddressArea.province, selectedAddressArea.city, selectedAddressArea.district, text].filter(Boolean).join("");
+        let searchSettled = false;
+        const fallbackTimer = setTimeout(() => {
+          if (!searchSettled) renderSearchFallbackCandidates(text);
+        }, 2200);
+        const finishSearch = () => {
+          searchSettled = true;
+          clearTimeout(fallbackTimer);
+        };
+        amapAutoComplete.search(query, (tipStatus, tipResult) => {
+          const tips = (tipResult?.tips || [])
+            .filter(tip => tip && tip.name && tip.name !== "[]")
+            .map(tip => makeCandidateFromTip(tip, { title: text, address: "搜索提示" }));
+          if (tips.length) {
+            finishSearch();
+            const first = tips.find(item => item.location);
+            if (first?.location && addressMap?.setZoomAndCenter) addressMap.setZoomAndCenter(16, [first.location.lng, first.location.lat]);
+            renderPoiCandidates(tips);
+            return;
+          }
+          amapPlaceSearch.search(query, (poiStatus, poiResult) => {
+          const pois = (poiResult?.poiList?.pois || []).map(poi => makeCandidateFromPoi(poi, {
+            title: text,
+            address: "搜索结果"
+          }));
+          if (pois.length) {
+            finishSearch();
+            const first = pois[0];
+            if (first.location && addressMap?.setZoomAndCenter) addressMap.setZoomAndCenter(16, [first.location.lng, first.location.lat]);
+            renderPoiCandidates(pois);
+            return;
+          }
+          amapGeocoder.getLocation(query, (status, result) => {
+          const geocode = result?.geocodes?.[0];
+          const point = normalizeAMapPoint(geocode?.location);
+          if (status === "complete" && point) {
+            finishSearch();
+            addressMap.setZoomAndCenter(16, [point.lng, point.lat]);
+            const area = normalizeAddressComponent(geocode.addressComponent || {});
+            renderPoiCandidates([{
+              title: geocode.formattedAddress || text,
+              address: "已定位搜索结果",
+              province: area.province,
+              city: area.city,
+              district: area.district,
+              location: point,
+              source: "search"
+            }]);
+            loadNearbyAddressCandidates(point, "已定位搜索结果");
+          } else {
+            finishSearch();
+            renderSearchFallbackCandidates(text);
+            flyMapToArea(selectedAddressArea.city || text);
+          }
+          });
+          });
+        });
+      } catch (error) {
+        renderAMapPlaceholder(error.message || "高德地图加载失败");
+      }
+    }
+    function setupAddressLocationSelectors(cityValue, districtValue) {
+      const cityInput = document.getElementById("addressCityInput");
+      const districtInput = document.getElementById("addressDistrictInput");
+      const cityNames = Object.keys(CITY_DISTRICTS);
+      const selectedCity = cityNames.includes(cityValue) ? cityValue : (cityValue ? "其他" : "");
+      cityInput.innerHTML = `<option value="">选择城市</option>` + cityNames.map(city => `<option value="${escapeHTML(city)}"${city === selectedCity ? " selected" : ""}>${escapeHTML(city)}</option>`).join("");
+      const renderDistricts = () => {
+        const city = cityInput.value;
+        const districts = CITY_DISTRICTS[city] || [];
+        districtInput.innerHTML = `<option value="">选择地区</option>` + districts.map(district => `<option value="${escapeHTML(district)}"${district === districtValue ? " selected" : ""}>${escapeHTML(district)}</option>`).join("");
+      };
+      cityInput.addEventListener("change", () => {
+        districtValue = "";
+        renderDistricts();
+      });
+      renderDistricts();
+    }
+    function renderContribution(data) {
+      const logs = data.contribution_logs || [];
+      const months = [...new Set(logs.map(log => monthKey(log.created_at)))];
+      const selectedMonth = params.get("month") || months[0] || monthKey();
+      const [selectedYearText, selectedMonthText] = String(selectedMonth).split("-");
+      const selectedYear = Number(selectedYearText) || new Date().getFullYear();
+      const selectedMonthNo = Number(selectedMonthText) || (new Date().getMonth() + 1);
+      const baseYear = new Date().getFullYear();
+      const years = [...new Set([
+        ...months.map(key => Number(String(key).split("-")[0])).filter(Boolean),
+        selectedYear,
+        baseYear - 3,
+        baseYear - 2,
+        baseYear - 1,
+        baseYear
+      ])].sort((a, b) => a - b);
+      const total = Number(data.user?.contribution_value || 0);
+      let running = total + logs.filter(log => monthKey(log.created_at) > selectedMonth).reduce((sum, log) => sum - Number(log.points_delta || 0), 0);
+      const currentLogs = logs.filter(log => monthKey(log.created_at) === selectedMonth);
+      const monthTotal = currentLogs.reduce((sum, log) => sum + Number(log.points_delta || 0), 0);
+      const monthTotalClass = monthTotal > 0 ? "plus" : (monthTotal < 0 ? "minus" : "");
+      const rowHTML = currentLogs.map(log => {
+        const delta = Number(log.points_delta || 0);
+        const before = running;
+        running -= delta;
+        const source = sourceTypeName(log.source_type) || "贡献值来源";
+        const icon = contributionIcon(log);
+        return `<button class="ledger-row" type="button" onclick="location.href='/member.html?tab=contribution-detail&id=${encodeURIComponent(log.id)}&month=${encodeURIComponent(selectedMonth)}'">
+          <div class="ledger-icon">${icon}</div>
+          <div class="ledger-main">
+            <div class="ledger-title">
+              <span class="ledger-source">${escapeHTML(source)}</span>
+            </div>
+            <div class="ledger-time">${escapeHTML(monthDayTime(log.created_at))}</div>
+          </div>
+          <div class="ledger-side">
+            <div class="ledger-delta ${delta > 0 ? "plus" : ""}">${delta > 0 ? "+" : ""}${escapeHTML(delta)}</div>
+            <div class="ledger-balance">贡献值余额 ${escapeHTML(before)}</div>
+          </div>
+        </button>`;
+      }).join("");
+      content.innerHTML = `<section class="ledger-page">
+        <div class="ledger-month"><button id="monthPickerBtn" type="button">${escapeHTML(monthLabel(selectedMonth))}<span class="month-caret" aria-hidden="true"></span></button></div>
+        <div class="ledger-summary">
+          <div class="ledger-summary-card">
+            <span>${escapeHTML(monthLabel(selectedMonth))}贡献值</span>
+            <strong class="${monthTotalClass}">${monthTotal > 0 ? "+" : ""}${escapeHTML(monthTotal)}</strong>
+          </div>
+          <div class="ledger-summary-card">
+            <span>累计贡献值</span>
+            <strong>${escapeHTML(total)}</strong>
+          </div>
+        </div>
+        <div class="ledger-list">${rowHTML || `<div class="empty" style="margin:18px;">这个月份还没有贡献值明细</div>`}</div>
+      </section>`;
+      bindMonthPicker(selectedMonth, years, selectedYear, selectedMonthNo);
+    }
+    function sourceTypeName(type) {
+      const map = {
+        order_approved: "购买凭证审核通过",
+        purchase_certified: "购买凭证审核通过",
+        purchase_approved: "购买凭证审核通过",
+        purchase_proof: "购买凭证",
+        comment_screenshot: "评价截图识别",
+        survey: "产品调查反馈",
+        checkin: "每日签到",
+        friend_purchase_reward: "好友购买奖励",
+        friend_purchase_reverted: "好友购买奖励扣回",
+        manual: "手动调整"
+      };
+      return map[type] || type || "";
+    }
+    function brandLogoURL(brand) {
+      const name = String(brand || "");
+      const upper = name.toUpperCase();
+      if (name.includes("棉花鹿") || upper.includes("COTTON DEER")) return "/assets/brand-logos/mianhualu-logo.png";
+      if (name.includes("轻迎") || upper.includes("QYING")) return "/assets/brand-logos/qingying-logo.png";
+      if (name.includes("柏瑞美") || upper.includes("PRAMY")) return "/assets/brand-logos/pramy-logo.svg";
+      const map = {
+        "全棉时代": "/assets/brand-logos/purcotton.png",
+        "MINAIER/芈奈儿": "/assets/brand-logos/minaier.jpg",
+        "芈奈儿": "/assets/brand-logos/minaier.jpg",
+        "棉花鹿": "/assets/brand-logos/mianhualu-logo.png",
+        "轻迎": "/assets/brand-logos/qingying-logo.png",
+        "柏瑞美": "/assets/brand-logos/pramy-logo.svg",
+        "PRAMY": "/assets/brand-logos/pramy-logo.svg",
+        "PRAMY/柏瑞美": "/assets/brand-logos/pramy-logo.svg"
+      };
+      return map[name] || "";
+    }
+    function brandLogoHTML(brand) {
+      const src = brandLogoURL(brand);
+      return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(brand || "品牌")}">` : "";
+    }
+    function contributionCode(log) {
+      const raw = `${log.id || 0}${log.order_id || ""}${log.product_id || ""}`;
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const body = Math.abs(hash).toString(36).toUpperCase().padStart(8, "0").slice(0, 8);
+      return `GX${body}`;
+    }
+    function contributionIcon(log) {
+      const logo = log.product_id || log.brand_name ? brandLogoURL(log.brand_name) : "";
+      if (logo) return `<img src="${escapeHTML(logo)}" alt="${escapeHTML(log.brand_name || "品牌")}">`;
+      const letter = (log.brand_name || log.title || sourceTypeName(log.source_type) || "贡").trim().slice(0, 1).toUpperCase();
+      return escapeHTML(letter || "贡");
+    }
+    async function copyContributionCode(code) {
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        const input = document.createElement("input");
+        input.value = code;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      const toast = document.getElementById("copyToast");
+      if (toast) {
+        toast.classList.add("visible");
+        clearTimeout(window.copyToastTimer);
+        window.copyToastTimer = setTimeout(() => toast.classList.remove("visible"), 1500);
+      }
+    }
+    function bindMonthPicker(selectedMonth, years, selectedYear, selectedMonthNo) {
+      const trigger = document.getElementById("monthPickerBtn");
+      if (!trigger || typeof MobileSelect === "undefined") return;
+      const yearData = years.map(year => String(year));
+      const monthData = Array.from({ length: 12 }, (_, index) => String(index + 1));
+      const yearIndex = Math.max(0, yearData.indexOf(String(selectedYear)));
+      const monthIndex = Math.max(0, monthData.indexOf(String(selectedMonthNo)));
+      const markActive = (indexArr) => {
+        document.querySelectorAll(".ms-mobile-select .ms-wheel").forEach((wheel, wheelIndex) => {
+          wheel.querySelectorAll("li").forEach((li, liIndex) => {
+            li.classList.toggle("month-picker-active", Number(indexArr?.[wheelIndex]) === liIndex);
+          });
+        });
+      };
+      new MobileSelect({
+        trigger,
+        title: "",
+        wheels: [
+          { data: yearData },
+          { data: monthData }
+        ],
+        position: [yearIndex, monthIndex],
+        initValue: `${selectedYear} ${selectedMonthNo}`,
+        connector: " ",
+        triggerDisplayValue: false,
+        ensureBtnText: "确定",
+        cancelBtnText: "取消",
+        ensureBtnColor: "#526079",
+        cancelBtnColor: "#111827",
+        maskOpacity: 0.38,
+        onShow: function(value, indexArr, instance) {
+          setTimeout(() => markActive(instance?.getIndexArr ? instance.getIndexArr() : indexArr), 0);
+        },
+        transitionEnd: function(indexArr) {
+          markActive(indexArr);
+        },
+        onTransitionEnd: function(value, indexArr) {
+          markActive(indexArr);
+        },
+        callback: function(indexArr, data) {
+          const year = Number(data?.[0] || selectedYear);
+          const month = Number(data?.[1] || selectedMonthNo);
+          const key = `${year}-${String(month).padStart(2, "0")}`;
+          if (key !== selectedMonth) location.href = `/member.html?tab=contribution&month=${encodeURIComponent(key)}`;
+        }
+      });
+      setTimeout(() => markActive([yearIndex, monthIndex]), 0);
+    }
+    function renderContributionDetail(data) {
+      const id = params.get("id");
+      const logs = data.contribution_logs || [];
+      const log = logs.find(item => String(item.id) === String(id));
+      if (!log) {
+        content.innerHTML = `<section class="ledger-detail"><div class="empty">没有找到这条贡献值明细</div></section>`;
+        return;
+      }
+      const delta = Number(log.points_delta || 0);
+      const title = log.title || log.brand_name || sourceTypeName(log.source_type) || "贡献值变动";
+      const code = contributionCode(log);
+      const productLink = log.product_id ? `/product.html?id=${encodeURIComponent(log.product_id)}` : "";
+      content.innerHTML = `<section class="ledger-detail">
+        <div class="ledger-detail-head">
+          <div class="ledger-detail-icon">${contributionIcon(log)}</div>
+          <div class="ledger-detail-name">${escapeHTML(sourceTypeName(log.source_type) || "贡献值记录")}</div>
+          <div class="ledger-detail-amount ${delta > 0 ? "plus" : ""}">${delta > 0 ? "+" : ""}${escapeHTML(delta)}</div>
+        </div>
+        <div class="detail-table">
+          <div class="detail-line"><span>当前状态</span><strong>记录成功</strong></div>
+          <div class="detail-line"><span>记录时间</span><strong>${escapeHTML(dateTimeText(log.created_at))}</strong></div>
+          <div class="detail-line"><span>贡献值来源</span><strong>${escapeHTML(sourceTypeName(log.source_type) || "-")}</strong></div>
+          <div class="detail-line"><span>关联商品</span><strong>${productLink ? `<a href="${productLink}">${escapeHTML(log.title || title || "-")}</a>` : escapeHTML(log.title || title || "-")}</strong></div>
+          <div class="detail-line"><span>品牌</span><strong class="brand-inline">${brandLogoHTML(log.brand_name)}${escapeHTML(log.brand_name || "-")}</strong></div>
+          <div class="detail-line"><span>说明</span><strong>${escapeHTML(log.description || "-")}</strong></div>
+          <div class="detail-line"><span>明细编码</span><strong><button class="copy-code" id="copyContributionCodeBtn" type="button">${escapeHTML(code)}</button></strong></div>
+        </div>
+      </section><div class="copy-toast" id="copyToast">复制成功</div>`;
+      document.getElementById("copyContributionCodeBtn")?.addEventListener("click", () => copyContributionCode(code));
+    }
+    function renderMemberHome(data) {
+      const user = data.user || {};
+      const name = displayMemberName(user);
+      const monthlyPoints = data.current_month_contribution ?? user.contribution_value ?? 0;
+      const adminLink = user.role === "admin" ? `
+        <a class="member-home-link" href="/member.html?tab=admin">
+          <strong>设置管理</strong>
+          <span>会员、订单、红包和产品推荐</span>
+        </a>` : "";
+      content.innerHTML = `<section class="member-home">
+        <div class="member-home-head">
+          <strong>${escapeHTML(name)}</strong>
+          <span>ID ${escapeHTML(user.member_no || "-")} · 本月贡献值 ${escapeHTML(monthlyPoints)} · 这是你的成长路，每一次都不一样</span>
+        </div>
+        <div class="member-home-grid">
+          <a class="member-home-link" href="/member.html?tab=profile">
+            <strong>个人信息</strong>
+            <span>头像、昵称和资料设置</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=contribution">
+            <strong>贡献值</strong>
+            <span>查看贡献值明细和成长记录</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=orders">
+            <strong>我的购买记录</strong>
+            <span>购买凭证和审核状态</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=rewards">
+            <strong>我的奖励</strong>
+            <span>红包记录和领取状态</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=certificates">
+            <strong>我的证书</strong>
+            <span>产品体验荣誉证书</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=friends">
+            <strong>我的朋友</strong>
+            <span>邀请好友和好友贡献</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=products">
+            <strong>我的产品</strong>
+            <span>管理自己录入的产品</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=tasks">
+            <strong>攒贡献</strong>
+            <span>查看可以增加贡献值的任务</span>
+          </a>
+          ${adminLink}
+        </div>
+      </section>`;
+    }
+    function renderOrders(data) {
+      const orders = data.orders || [];
+      const orderHTML = orders.length ? orders.map(o => {
+        const proofLink = String(o.proof_link || "").trim();
+        const proofHTML = proofLink
+          ? `<br><a class="proof-link" href="${escapeHTML(proofLink)}" target="_blank" rel="noopener">查看购买记录</a>`
+          : "";
+        return item(o.title || "未关联商品", `订单编号：${escapeHTML(o.order_no || "-")}<br>实付款：¥${escapeHTML(o.purchase_amount || "0.00")}<br>状态：${escapeHTML(o.status || "-")}<br>提交时间：${escapeHTML(dateOnly(o.created_at))}${proofHTML}`);
+      }).join("") : `<div class="empty">还没有购买记录</div>`;
+      content.innerHTML = `<section class="card"><div class="list">${orderHTML}</div></section>`;
+    }
+    function renderMyProducts(data) {
+      const products = data.my_products || [];
+      let filteredProducts = [...products];
+      let pendingProduct = null;
+      let pendingProductImageFile = null;
+      let pendingProductImagePreviewUrl = null;
+      if (myProductsScrollHandler) {
+        window.removeEventListener("scroll", myProductsScrollHandler);
+        myProductsScrollHandler = null;
+      }
+      myProductsVisibleCount = 10;
+      const isBadProductImage = url => {
+        const value = String(url || "").toLowerCase();
+        return !value || /tbvideo|logo|share|guide|openapp|qrcode|favicon|sprite|loading|blank/.test(value);
+      };
+      const clearPendingProductImagePreview = () => {
+        if (pendingProductImagePreviewUrl) {
+          URL.revokeObjectURL(pendingProductImagePreviewUrl);
+          pendingProductImagePreviewUrl = null;
+        }
+      };
+      const cardHTML = product => {
+        const title = product.title || "未命名产品";
+        const image = isBadProductImage(product.image_url) ? "" : (product.image_url || "");
+        const recommended = Number(product.is_recommended) === 1 || Number(product.recommend_home) === 1 || Number(product.recommend_list) === 1;
+        const status = recommended ? "已公开推荐" : "仅自己和朋友可见";
+        const statusClass = recommended ? "recommended" : "private";
+        return `<a class="my-product-card ${statusClass}" href="/product.html?id=${encodeURIComponent(product.product_id)}">
+          <div class="my-product-cover">
+            ${image ? `<img src="${escapeHTML(image)}" alt="">` : `<div class="my-product-placeholder">暂无图片</div>`}
+            <span class="my-product-status ${statusClass}">${escapeHTML(status)}</span>
+          </div>
+          <div class="my-product-body">
+            <div class="my-product-title">${escapeHTML(title)}</div>
+            <div class="my-product-meta">
+              <span>${escapeHTML(product.brand_name || "未标品牌")}</span>
+              <span>${escapeHTML(product.category || "未分类")}</span>
+            </div>
+            <div class="my-product-foot">
+              <span>${escapeHTML(dateOnly(product.created_at))}</span>
+              <span>查看详情</span>
+            </div>
+          </div>
+        </a>`;
+      };
+      const renderChunk = () => {
+        const grid = document.getElementById("myProductsGrid");
+        const loader = document.getElementById("myProductsLoader");
+        if (!grid || !loader) return;
+        const visible = filteredProducts.slice(0, myProductsVisibleCount);
+        grid.innerHTML = visible.map(cardHTML).join("");
+        loader.textContent = filteredProducts.length > myProductsVisibleCount ? "继续下拉查看更多产品" : filteredProducts.length ? "已经到底了" : "没有找到相关产品";
+      };
+      const applySearch = () => {
+        const keyword = String(document.getElementById("myProductSearchInput")?.value || "").trim().toLowerCase();
+        const clearBtn = document.getElementById("clearMyProductSearchBtn");
+        clearBtn?.classList.toggle("visible", !!keyword);
+        filteredProducts = keyword
+          ? products.filter(product => [product.title, product.brand_name, product.category, product.source, product.shop_name].some(value => String(value || "").toLowerCase().includes(keyword)))
+          : [...products];
+        myProductsVisibleCount = 10;
+        document.getElementById("myProductCountText").textContent = `共 ${filteredProducts.length} 个${keyword ? "搜索结果" : ""}，默认只对你和朋友可见。`;
+        renderChunk();
+      };
+      const renderPreview = product => {
+        const box = document.getElementById("myProductPreviewBox");
+        if (!box) return;
+        if (!product) {
+          box.classList.remove("visible");
+          box.innerHTML = "";
+          pendingProductImageFile = null;
+          clearPendingProductImagePreview();
+          return;
+        }
+        const minPrice = product.min_price || "";
+        const maxPrice = product.max_price || "";
+        const priceText = minPrice ? (maxPrice && String(maxPrice) !== String(minPrice) ? `价格：¥${escapeHTML(minPrice)} - ¥${escapeHTML(maxPrice)}` : `价格：¥${escapeHTML(minPrice)}`) : "价格：暂未解析到";
+        if (isBadProductImage(product.image_url)) product.image_url = "";
+        box.innerHTML = `
+          ${product.image_url ? `<img src="${escapeHTML(product.image_url)}" alt="">` : `<div class="my-product-placeholder">暂无图片</div>`}
+          <div>
+            <strong>${escapeHTML(product.title || "未命名产品")}</strong>
+            <span>品牌：${escapeHTML(product.brand_name || "未标品牌")} · 分类：${escapeHTML(product.category || "未分类")}</span>
+            <span>平台：${escapeHTML(product.source || "-")} · 商品ID：${escapeHTML(product.product_id || "-")}</span>
+          </div>`;
+        const previewInfo = box.querySelector("div:last-child");
+        if (previewInfo) {
+          const priceLine = document.createElement("span");
+          priceLine.textContent = priceText;
+          previewInfo.insertBefore(priceLine, previewInfo.children[1] || null);
+        }
+        const needsImage = !String(product.image_url || "").trim();
+        const needsBrand = !String(product.brand_name || "").trim() || String(product.brand_name || "").includes("未知");
+        if (needsImage || needsBrand) {
+          const supplement = document.createElement("div");
+          supplement.className = "my-product-supplement";
+          const candidates = Array.isArray(product.image_candidates) ? product.image_candidates.filter(item => item && item.image_url && !isBadProductImage(item.image_url)).slice(0, 6) : [];
+          const candidateHTML = candidates.length ? `<div><span class="hint">找到候选商品图，请点击确认是同一个品牌同一个产品。</span><div class="my-product-candidates">${candidates.map((item, index) => `<button class="my-product-candidate" type="button" data-image-url="${escapeHTML(item.image_url)}"><img src="${escapeHTML(item.image_url)}" alt="候选图${index + 1}"><span>${escapeHTML(item.source || "候选")}</span></button>`).join("")}</div></div>` : "";
+          const uploadHint = candidates.length ? "候选图不对，可以上传一张正确的产品主图。" : "没有解析到真正商品图，请上传一张产品主图后再确认录入。";
+          supplement.innerHTML = `
+            ${needsImage ? `<label>补充商品图片<input id="myProductImageInput" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">没有解析到真正商品图，请上传一张产品主图后再确认录入。</span></label>` : ""}
+            ${needsBrand ? `<label>补充品牌名<input id="myProductBrandInput" placeholder="请输入品牌名，例如 十八纸"></label>` : ""}
+          `;
+          if (needsImage && candidateHTML) supplement.insertAdjacentHTML("afterbegin", candidateHTML);
+          box.appendChild(supplement);
+          supplement.querySelectorAll(".my-product-candidate").forEach(btn => {
+            btn.addEventListener("click", () => {
+              supplement.querySelectorAll(".my-product-candidate").forEach(item => item.classList.remove("selected"));
+              btn.classList.add("selected");
+              product.image_url = btn.dataset.imageUrl || "";
+              pendingProductImageFile = null;
+              renderPreview(product);
+            });
+          });
+          document.getElementById("myProductImageInput")?.addEventListener("change", event => {
+            pendingProductImageFile = event.target.files?.[0] || null;
+            if (pendingProductImageFile) {
+              clearPendingProductImagePreview();
+              pendingProductImagePreviewUrl = URL.createObjectURL(pendingProductImageFile);
+              product.image_url = pendingProductImagePreviewUrl;
+              renderPreview(product);
+            }
+          });
+        }
+        box.classList.add("visible");
+      };
+      content.innerHTML = `<section class="card">
+        <div class="my-products-head">
+          <div>
+            <div class="section-title">我的产品</div>
+            <div class="status" id="myProductCountText">共 ${escapeHTML(products.length)} 个，默认只对你和朋友可见。</div>
+          </div>
+        </div>
+        <div class="my-product-tools">
+          <div class="my-product-entry">
+            <div class="my-product-entry-head">
+              <div>
+                <strong>录入你常买常用的产品</strong>
+                <span>把你经常买和用的东西录入进来，默认仅自己和朋友可见，优秀产品可推荐公开。</span>
+              </div>
+            </div>
+            <textarea id="myProductLinkInput" placeholder="粘贴抖音、淘宝、京东商品链接或完整分享口令"></textarea>
+            <div class="my-product-entry-actions">
+              <button class="secondary" id="previewMyProductBtn" type="button">解析详情</button>
+              <button class="primary" id="saveMyProductBtn" type="button" disabled>确认录入</button>
+            </div>
+            <div class="my-product-preview" id="myProductPreviewBox"></div>
+            <div class="status" id="myProductEntryStatus"></div>
+          </div>
+          <div class="my-product-search">
+            <input id="myProductSearchInput" placeholder="搜索我的产品名称、品牌、分类">
+            <button id="clearMyProductSearchBtn" type="button">清空</button>
+          </div>
+        </div>
+        ${products.length ? `<div class="my-products-grid" id="myProductsGrid"></div><div class="my-products-loader" id="myProductsLoader"></div>` : `<div class="empty" id="myProductsEmpty">还没有录入产品，可以先把你常买常用的产品录入进来。</div><div class="my-products-grid" id="myProductsGrid"></div><div class="my-products-loader" id="myProductsLoader"></div>`}
+      </section>`;
+      const productsHead = document.querySelector(".my-products-head");
+      const productSearch = document.querySelector(".my-product-search");
+      if (productsHead && productSearch) {
+        productsHead.querySelector(".section-title").textContent = "我的产品";
+        productsHead.querySelector("#myProductCountText").textContent = `共 ${products.length} 个，默认只对你和朋友可见。`;
+        productSearch.before(productsHead);
+        productsHead.style.display = "none";
+      }
+      renderChunk();
+      document.getElementById("myProductSearchInput")?.addEventListener("input", applySearch);
+      document.getElementById("clearMyProductSearchBtn")?.addEventListener("click", () => {
+        document.getElementById("myProductSearchInput").value = "";
+        applySearch();
+      });
+      document.getElementById("myProductLinkInput")?.addEventListener("input", () => {
+        pendingProduct = null;
+        renderPreview(null);
+        const saveBtn = document.getElementById("saveMyProductBtn");
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.classList.remove("visible");
+        }
+      });
+      document.getElementById("previewMyProductBtn")?.addEventListener("click", async () => {
+        const status = document.getElementById("myProductEntryStatus");
+        const input = document.getElementById("myProductLinkInput");
+        const url = input.value.trim();
+        if (!url) {
+          status.textContent = "请先粘贴商品链接或分享口令。";
+          status.className = "status error";
+          return;
+        }
+        status.textContent = "正在解析商品详情...";
+        status.className = "status";
+        document.getElementById("previewMyProductBtn").disabled = true;
+        try {
+          const result = await api("/api/products/preview", { method: "POST", body: JSON.stringify({ url }) });
+          pendingProduct = result.product;
+          renderPreview(pendingProduct);
+          document.getElementById("saveMyProductBtn").disabled = false;
+          document.getElementById("saveMyProductBtn").classList.add("visible");
+          status.textContent = "解析成功，确认后会录入到我的产品。";
+          status.className = "status ok";
+        } catch (error) {
+          pendingProduct = null;
+          renderPreview(null);
+          document.getElementById("saveMyProductBtn").disabled = true;
+          document.getElementById("saveMyProductBtn").classList.remove("visible");
+          status.textContent = error.message;
+          status.className = "status error";
+        } finally {
+          document.getElementById("previewMyProductBtn").disabled = false;
+        }
+      });
+      document.getElementById("saveMyProductBtn")?.addEventListener("click", async () => {
+        const status = document.getElementById("myProductEntryStatus");
+        if (!pendingProduct) {
+          status.textContent = "请先解析商品详情。";
+          status.className = "status error";
+          return;
+        }
+        status.textContent = "正在录入我的产品...";
+        status.className = "status";
+        const brandInput = document.getElementById("myProductBrandInput");
+        const imageInput = document.getElementById("myProductImageInput");
+        if (brandInput && !brandInput.value.trim()) {
+          status.textContent = "请先填写品牌名，再确认录入。";
+          status.className = "status error";
+          brandInput.focus();
+          return;
+        }
+        if (imageInput && !pendingProductImageFile) {
+          status.textContent = "请先上传商品图片，再确认录入。";
+          status.className = "status error";
+          return;
+        }
+        if (brandInput) pendingProduct.brand_name = brandInput.value.trim();
+        document.getElementById("saveMyProductBtn").disabled = true;
+        try {
+          if (pendingProductImageFile) {
+            status.textContent = "正在上传商品图片...";
+            const prepared = await prepareImage(pendingProductImageFile);
+            const form = new FormData();
+            form.append("image", prepared, prepared.name || "product-image.jpg");
+            const upload = await api("/api/products/image-upload", { method: "POST", body: form });
+            pendingProduct.image_url = upload.image_url;
+          }
+          status.textContent = "正在录入我的产品...";
+          await api("/api/products", { method: "POST", body: JSON.stringify({ product: pendingProduct }) });
+          status.textContent = "录入成功，正在刷新我的产品。";
+          status.className = "status ok";
+          pendingProduct = null;
+          document.getElementById("myProductLinkInput").value = "";
+          renderPreview(null);
+          document.getElementById("saveMyProductBtn").classList.remove("visible");
+          setTimeout(() => location.href = "/member.html?tab=products&v=" + Date.now(), 450);
+        } catch (error) {
+          status.textContent = error.message;
+          status.className = "status error";
+          document.getElementById("saveMyProductBtn").disabled = false;
+        }
+      });
+      myProductsScrollHandler = () => {
+        if (myProductsVisibleCount >= filteredProducts.length) return;
+        const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 180;
+        if (!nearBottom) return;
+        myProductsVisibleCount += 10;
+        renderChunk();
+      };
+      window.addEventListener("scroll", myProductsScrollHandler, { passive: true });
+    }
+    function renderCertificates(data) {
+      const certs = data.product_surveys || [];
+      const rows = certs.length ? certs.map(c => {
+        const category = c.product_category || c.category || "产品体验";
+        const brand = c.brand_name || "未知品牌";
+        const title = c.title || brand || "荣誉证书";
+        return `<a class="certificate-list-card" href="/member.html?tab=certificate-detail&no=${encodeURIComponent(c.certificate_no || "")}">
+          <strong>${escapeHTML(title)}</strong>
+          <p><span class="pill">${escapeHTML(category)} · ${escapeHTML(brand)}</span><br>证书编号：${escapeHTML(c.certificate_no || "-")}<br>时间：${escapeHTML(dateOnly(c.updated_at || c.created_at))}</p>
+        </a>`;
+      }).join("") : `<div class="empty">还没有我的证书</div>`;
+      content.innerHTML = `<section class="card"><div class="list">${rows}</div></section>`;
+    }
+    function loadCanvasImage(src) {
+      return new Promise(resolve => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+    function safeFileName(value) {
+      return String(value || "certificate").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
+    }
+    async function buildCertificateCanvas(cert, user) {
+      const category = cert.product_category || cert.category || "产品体验";
+      const brand = cert.brand_name || "未知品牌";
+      const userName = displayMemberName(user || {});
+      const dateText = dateTimeText(cert.updated_at || cert.created_at || new Date().toISOString());
+      const certNo = cert.certificate_no || "";
+      const version = cert.survey_version || 1;
+      const xiaofengImage = await loadCanvasImage("/assets/xiaofeng.png");
+      const crownImage = await loadCanvasImage("/assets/certificate-crown.png");
+      const canvas = document.createElement("canvas");
+      canvas.width = 1536;
+      canvas.height = 1010;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const gold = "#bda66d";
+      const navy = "#061329";
+      const muted = "#67615a";
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "#f7f2ea");
+      bg.addColorStop(.45, "#fffdf9");
+      bg.addColorStop(1, "#eee8df");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,.72)";
+      ctx.fillRect(26, 30, w - 52, h - 60);
+
+      function line(x1, y1, x2, y2, color = gold, width = 2) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      function drawCorner(x, y, sx, sy) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sx, sy);
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 34);
+        ctx.quadraticCurveTo(34, 34, 34, 0);
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(10, 34);
+        ctx.quadraticCurveTo(34, 34, 34, 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 64, w - 116, h - 128);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(68, 74, w - 136, h - 148);
+      drawCorner(58, 64, 1, 1);
+      drawCorner(w - 58, 64, -1, 1);
+      drawCorner(58, h - 64, 1, -1);
+      drawCorner(w - 58, h - 64, -1, -1);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(189,166,109,.20)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 26; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, h - 265 + i * 7);
+        ctx.bezierCurveTo(330, h - 210 - i * 2, 470, h - 45 + i, 760, h - 105 + i * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(w, h - 430 + i * 6);
+        ctx.bezierCurveTo(w - 260, h - 390 + i * 3, w - 380, h - 190, 760, h - 110 + i);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      function drawTopLaurelCrown(cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const crownGold = "rgba(190,166,105,.78)";
+        ctx.fillStyle = crownGold;
+        ctx.strokeStyle = crownGold;
+        function leaf(x, y, angle, scale = 1) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 4.6, 13.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-82, 48);
+        ctx.bezierCurveTo(-118, 20, -112, -28, -70, -50);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(82, 48);
+        ctx.bezierCurveTo(118, 20, 112, -28, 70, -50);
+        ctx.stroke();
+        [[-69, -45, -0.70], [-86, -35, -0.55], [-98, -22, -0.37], [-104, -7, -0.16], [-104, 9, 0.06], [-99, 25, 0.28], [-89, 39, 0.50], [-76, 50, 0.72]].forEach(([x, y, a], i) => leaf(x, y, a, i < 2 ? .74 : .8));
+        [[69, -45, 0.70], [86, -35, 0.55], [98, -22, 0.37], [104, -7, 0.16], [104, 9, -0.06], [99, 25, -0.28], [89, 39, -0.50], [76, 50, -0.72]].forEach(([x, y, a], i) => leaf(x, y, a, i < 2 ? .74 : .8));
+        ctx.fillStyle = "rgba(189,166,109,.64)";
+        ctx.strokeStyle = "rgba(189,166,109,.9)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-44, 25);
+        ctx.lineTo(-35, -4);
+        ctx.lineTo(-17, 13);
+        ctx.lineTo(0, -28);
+        ctx.lineTo(17, 13);
+        ctx.lineTo(35, -4);
+        ctx.lineTo(44, 25);
+        ctx.quadraticCurveTo(0, 34, -44, 25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-38, 27);
+        ctx.quadraticCurveTo(0, 34, 38, 27);
+        ctx.stroke();
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-33, 39);
+        ctx.lineTo(33, 39);
+        ctx.stroke();
+        [[-35, -6], [-17, 11], [0, -31], [17, 11], [35, -6]].forEach(([x, y]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawXiaofengPortrait(img) {
+        if (!img) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(w - 575, 235, 505, 680);
+        ctx.clip();
+        ctx.globalAlpha = 0.24;
+        const drawH = 650;
+        const drawW = drawH * (img.width / img.height);
+        ctx.drawImage(img, w - 545, 265, drawW, drawH);
+        ctx.globalAlpha = 1;
+        const fade = ctx.createLinearGradient(w - 575, 0, w - 260, 0);
+        fade.addColorStop(0, "rgba(255,253,249,.96)");
+        fade.addColorStop(.55, "rgba(255,253,249,.50)");
+        fade.addColorStop(1, "rgba(255,253,249,0)");
+        ctx.fillStyle = fade;
+        ctx.fillRect(w - 575, 235, 340, 680);
+        ctx.restore();
+      }
+      function drawCrownImage(img) {
+        if (!img) {
+          drawTopLaurelCrown(w / 2, 162);
+          return;
+        }
+        const drawW = 260;
+        const drawH = drawW * (img.height / img.width);
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(img, (w - drawW) / 2, 92, drawW, drawH);
+        ctx.restore();
+      }
+      ctx.textAlign = "center";
+      drawXiaofengPortrait(xiaofengImage);
+      drawCrownImage(crownImage);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 88px SimSun, STSong, Microsoft YaHei, serif";
+      ctx.fillText("荣 誉 证 书", w / 2, 300);
+      ctx.fillStyle = "#9d8d5c";
+      ctx.font = "22px Georgia, serif";
+      ctx.fillText("C E R T I F I C A T E   O F   H O N O R", w / 2, 350);
+      line(w / 2 - 160, 382, w / 2 - 26, 382, "rgba(189,166,109,.55)", 1);
+      line(w / 2 + 26, 382, w / 2 + 160, 382, "rgba(189,166,109,.55)", 1);
+      ctx.fillStyle = gold;
+      ctx.font = "22px Georgia, serif";
+      ctx.fillText("◇", w / 2, 390);
+
+      ctx.fillStyle = "#252525";
+      ctx.font = "24px Microsoft YaHei, Arial";
+      ctx.fillText("小凤一家授予", w / 2, 455);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 66px Georgia, 'Times New Roman', serif";
+      ctx.fillText(userName, w / 2, 535);
+      ctx.fillStyle = "#8d7a3f";
+      ctx.font = "bold 34px Microsoft YaHei, Arial";
+      ctx.fillText("2026年度品质生活", w / 2, 610);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 50px SimSun, STSong, Microsoft YaHei, serif";
+      ctx.fillText("荣誉体验官", w / 2, 675);
+      ctx.fillStyle = "#56514d";
+      ctx.font = "24px Microsoft YaHei, Arial";
+      ctx.fillText("你的反馈是我们最大的鼓励，从此我们都是一家人。", w / 2, 725);
+      line(w / 2 - 210, 755, w / 2 - 25, 755, "rgba(189,166,109,.35)", 1);
+      line(w / 2 + 25, 755, w / 2 + 210, 755, "rgba(189,166,109,.35)", 1);
+      ctx.fillStyle = gold;
+      ctx.fillText("◇", w / 2, 763);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 28px Microsoft YaHei, Arial";
+      ctx.fillText(`产品分类： ${category} · ${brand}`, w / 2, 805);
+      ctx.font = "22px Microsoft YaHei, Arial";
+      ctx.fillStyle = muted;
+      ctx.fillText(`时间： ${dateText}`, w / 2, 888);
+      ctx.fillText(`证书编号： ${certNo}（可查询核对）`, w / 2, 930);
+      ctx.font = "22px Microsoft YaHei, Arial";
+      ctx.fillStyle = muted;
+      ctx.textAlign = "right";
+      ctx.fillText(`第 ${version} 版`, w - 100, h - 92);
+      return canvas;
+    }
+    function downloadCanvasPng(canvas, fileName) {
+      canvas.toBlob(blob => {
+        const link = document.createElement("a");
+        link.download = safeFileName(fileName);
+        link.href = blob ? URL.createObjectURL(blob) : canvas.toDataURL("image/png");
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (blob) URL.revokeObjectURL(link.href);
+          link.remove();
+        }, 30000);
+      }, "image/png");
+    }
+    async function hydrateCertificateImage(cert, user) {
+      const img = document.getElementById("certificateImagePreview");
+      const status = document.getElementById("certificateImageStatus");
+      const btn = document.getElementById("downloadMemberCertificateBtn");
+      if (!img || !btn) return;
+      const canvas = await buildCertificateCanvas(cert, user);
+      const category = cert.product_category || cert.category || "产品体验";
+      const brand = cert.brand_name || "未知品牌";
+      img.src = canvas.toDataURL("image/png");
+      img.alt = `荣誉证书 ${cert.certificate_no || ""}`;
+      if (status) status.textContent = "点击下方按钮可保存这张证书图。";
+      btn.onclick = () => downloadCanvasPng(canvas, `荣誉证书-${category}-${brand}-${cert.certificate_no || Date.now()}.png`);
+    }
+    function renderCertificateDetail(data) {
+      const certNo = (params.get("no") || "").trim();
+      const certs = data.product_surveys || [];
+      const cert = certs.find(item => String(item.certificate_no || "") === certNo) || certs[0];
+      if (!cert) {
+        content.innerHTML = `<section class="card"><div class="empty">没有找到这张证书</div></section>`;
+        return;
+      }
+      const user = data.user || {};
+      content.innerHTML = `<section class="card">
+        <img class="certificate-image-preview" id="certificateImagePreview" alt="证书图片生成中">
+        <div class="certificate-image-status" id="certificateImageStatus">正在生成证书图片...</div>
+        <div class="certificate-actions-row">
+          <a class="secondary" href="/member.html?tab=certificates">返回证书列表</a>
+          <button class="primary" id="downloadMemberCertificateBtn" type="button">保存下载证书</button>
+          ${cert.product_id ? `<a class="primary" href="/product.html?id=${encodeURIComponent(cert.product_id)}">查看产品</a>` : ""}
+        </div>
+      </section>`;
+      hydrateCertificateImage(cert, user);
+    }
+    async function renderFriends(data = {}) {
+      content.innerHTML = `<section class="card"><div class="status">正在读取朋友数据...</div></section>`;
+      const friendInviteNo = reDigits(params.get("friend") || params.get("invite") || "");
+      const result = await api("/api/member/friends");
+      const friends = result.friends || [];
+      const rewards = result.referral_rewards || [];
+      const inviteLink = result.invite_link || "";
+      const qrUrl = result.qr_url || "";
+      const currentNo = data.user?.member_no || "";
+      const pendingInvite = friendInviteNo && friendInviteNo !== String(currentNo);
+      const friendHTML = friends.length ? friends.map(friend => {
+        const liked = friend.liked_products || [];
+        const shared = friend.shared_products || [];
+        const name = friend.display_name || friend.nickname || friend.username || "好友";
+        return `<div class="friend-card">
+          <div class="friend-avatar">${friend.avatar_url ? `<img src="${escapeHTML(friend.avatar_url)}" alt="">` : escapeHTML(String(name).slice(0, 1))}</div>
+          <div>
+            <div class="friend-name-row"><strong>${escapeHTML(name)}</strong><span class="pill">${escapeHTML(friend.contribution_value || 0)}贡献值</span></div>
+            <div class="status">最近上线：${escapeHTML(friend.last_login_at ? dateTimeText(friend.last_login_at) : "暂未记录")}</div>
+            <div class="friend-tags">${liked.slice(0, 3).map(title => `<span>喜欢：${escapeHTML(title)}</span>`).join("")}${shared.slice(0, 3).map(title => `<span>分享：${escapeHTML(title)}</span>`).join("") || `<span>还没有分享记录</span>`}</div>
+          </div>
+        </div>`;
+      }).join("") : `<div class="empty">还没有好友，先把邀请链接分享出去。</div>`;
+      const rewardHTML = rewards.length ? rewards.map(reward => item(
+        reward.buyer_name || "好友购买奖励",
+        `商品：${escapeHTML(reward.title || "-")}<br>实付金额：¥${escapeHTML(moneyText(reward.purchase_amount))}<br>奖励贡献值：${escapeHTML(reward.points || 0)}<br>时间：${escapeHTML(dateTimeText(reward.created_at))}`
+      )).join("") : `<div class="empty">还没有好友购买奖励。</div>`;
+      content.innerHTML = `<section class="card">
+        <div class="friend-invite">
+          <img class="friend-qr" src="${escapeHTML(qrUrl)}" alt="好友邀请二维码">
+          <div>
+            <div class="section-title">邀请好友</div>
+            <div class="status">好友通过你的链接添加后，后续购买你分享的产品并审核通过，你可以获得实付金额10%的贡献值。</div>
+            <div class="friend-link" id="friendInviteLink">${escapeHTML(inviteLink)}</div>
+            <div class="friend-actions">
+              <button class="primary" id="copyFriendLinkBtn" type="button">复制邀请链接</button>
+              ${pendingInvite ? `<button class="secondary" id="addInvitedFriendBtn" type="button">添加这位好友</button>` : ""}
+            </div>
+            <div class="status" id="friendStatus"></div>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="section-title">好友清单</div>
+        <div class="list">${friendHTML}</div>
+      </section>
+      <section class="card">
+        <div class="section-title">好友购买奖励</div>
+        <div class="list">${rewardHTML}</div>
+      </section>`;
+      document.getElementById("copyFriendLinkBtn")?.addEventListener("click", () => copyText(inviteLink, "friendStatus", "邀请链接已复制。"));
+      document.getElementById("addInvitedFriendBtn")?.addEventListener("click", async () => {
+        const status = document.getElementById("friendStatus");
+        status.textContent = "正在添加好友...";
+        try {
+          const added = await api("/api/member/friends/add", {
+            method: "POST",
+            body: JSON.stringify({ member_no: friendInviteNo })
+          });
+          status.textContent = added.message || "好友已添加。";
+          status.className = "status ok";
+          await renderFriends(data);
+        } catch (error) {
+          status.textContent = error.message;
+          status.className = "status error";
+        }
+      });
+    }
+    function renderRewards(data) {
+      const month = data.bonus_month || monthKey();
+      const bonus = data.current_month_bonus || "0.00";
+      const contribution = data.current_month_contribution || 0;
+      const rank = data.rank_no ? `第 ${escapeHTML(data.rank_no)} 名` : "暂无排名";
+      const ratio = data.current_month_share_ratio || "0.00";
+      const rewards = data.reward_records || [];
+      const rewardHTML = rewards.length ? rewards.map(record => {
+        const amount = Number(record.amount || 0);
+        const isPaid = record.status === "paid" || record.status === "claimed";
+        const isPending = record.status === "pending";
+        const claimAction = isPaid
+          ? `<span class="reward-claimed">已发放：${escapeHTML(dateTimeText(record.paid_at || record.claimed_at))}</span>`
+          : isPending
+            ? `<span class="reward-empty">待客服发放</span>`
+          : record.status === "rejected"
+            ? `<span class="reward-empty">未发放：${escapeHTML(record.reject_reason || "客服审核未通过")}</span>`
+          : amount > 0
+            ? `<button class="reward-claim-btn" type="button" data-month="${escapeHTML(record.month)}">申请领取</button>`
+            : `<span class="reward-empty">暂无可领取红包</span>`;
+        const rankText = record.rank_no ? `第 ${escapeHTML(record.rank_no)} 名` : "暂无排名";
+        return `<div class="reward-record">
+          <div class="reward-record-head">
+            <div>
+              <div class="reward-record-title">${escapeHTML(record.month_label || monthLabel(record.month))}</div>
+              <div class="reward-record-meta">贡献值 ${escapeHTML(record.contribution_value || 0)} · 排名 ${rankText} · AI分配 ${escapeHTML(record.ai_share_ratio || "0.00")}%</div>
+            </div>
+            <div class="reward-record-amount">¥${escapeHTML(moneyText(record.amount))}</div>
+          </div>
+          <div class="reward-record-foot">
+            <span class="status">奖金池 ¥${escapeHTML(moneyText(record.bonus_pool))}</span>
+            ${claimAction}
+          </div>
+        </div>`;
+      }).join("") : `<div class="empty">还没有红包记录</div>`;
+      content.innerHTML = `<section class="card reward-total">
+        <div class="metric"><span>总共领取到的奖励金额</span><strong>¥${escapeHTML(moneyText(data.total_claimed_rewards))}</strong></div>
+      </section>
+      <section class="card">
+        <div class="metric"><span>${escapeHTML(monthLabel(month))}可预估红包</span><strong>¥${escapeHTML(moneyText(bonus))}</strong></div>
+        <div class="status">本月贡献值 ${escapeHTML(contribution)} · ${rank} · AI分配 ${escapeHTML(ratio)}%</div>
+      </section>
+      <section class="card">
+        <div class="section-title">过往红包记录</div>
+        <div class="reward-list">${rewardHTML}</div>
+        <div class="status" id="rewardClaimStatus"></div>
+      </section>`;
+      document.querySelectorAll(".reward-claim-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const status = document.getElementById("rewardClaimStatus");
+          btn.disabled = true;
+          if (status) status.textContent = "正在记录领取申请...";
+          try {
+            await api("/api/member/rewards/claim", {
+              method: "POST",
+              body: JSON.stringify({ month: btn.dataset.month })
+            });
+            alert("领取申请已提交，请添加客服联系方式。客服发放成功后，这笔红包才会计入已领取金额。");
+            location.reload();
+          } catch (error) {
+            if (status) {
+              status.textContent = error.message;
+              status.className = "status error";
+            }
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+    function renderTasks() {
+      content.innerHTML = `<section class="task-page">
+        <div class="task-hero">
+          <strong>攒贡献</strong>
+          <p>把真实购买、评价截图、产品调查和日常反馈都记录下来，贡献值会一步一步长起来。</p>
+        </div>
+        <div class="task-list">
+          <div class="task-card">
+            <div class="task-icon checkin"><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-renwu"></use></svg></div>
+            <div><strong>每日打卡</strong><span>分享今天的产品观察、使用反馈或研发建议。</span></div>
+            <a href="/member.html?tab=home">去打卡</a>
+          </div>
+          <div class="task-card">
+            <div class="task-icon order"><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-qianbao"></use></svg></div>
+            <div><strong>上传购买凭证</strong><span>提交真实购物凭证，审核通过后按实付金额增加贡献值。</span></div>
+            <a href="/products.html">去选产品</a>
+          </div>
+          <div class="task-card">
+            <div class="task-icon comment"><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-qianbi"></use></svg></div>
+            <div><strong>上传评价截图</strong><span>上传对应商品评论截图，识别审核后增加贡献值。</span></div>
+            <a href="/products.html">去选产品</a>
+          </div>
+          <div class="task-card">
+            <div class="task-icon survey"><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-tongji"></use></svg></div>
+            <div><strong>完成产品调查</strong><span>参与产品调研，帮助选品和直播卖点分析。</span></div>
+            <a href="/products.html">去产品列表</a>
+          </div>
+        </div>
+      </section>`;
+    }
+    async function renderAdmin(user) {
+      if (user.role !== "admin") {
+        content.innerHTML = `<section class="card"><div class="empty">只有管理员可以查看设置管理。</div></section>`;
+        return;
+      }
+      content.innerHTML = `<section class="card"><div class="status">正在读取管理数据...</div></section>`;
+      const [membersResult, ordersResult, surveysResult, rewardsResult, productsResult] = await Promise.allSettled([
+        api("/api/admin/members"),
+        api("/api/admin/orders"),
+        api("/api/admin/surveys"),
+        api("/api/admin/rewards"),
+        api("/api/admin/products")
+      ]);
+      const members = membersResult.value?.members || [];
+      const orders = ordersResult.value?.orders || [];
+      const surveys = surveysResult.value?.surveys || [];
+      const rewards = rewardsResult.value?.rewards || [];
+      const adminProducts = productsResult.value?.products || [];
+      const pendingRewards = rewards.filter(item => item.status === "pending");
+      const rewardStatusText = status => {
+        if (status === "pending") return "待客服发放";
+        if (status === "paid" || status === "claimed") return "已发放成功";
+        if (status === "rejected") return "不发放";
+        return status || "-";
+      };
+      const rewardSourceText = source => source === "ranking" ? "排名奖励" : (source || "排名奖励");
+      content.innerHTML = `<section class="card admin-grid">
+        <div class="metric"><span>会员数量</span><strong>${members.length}</strong></div>
+        <div class="metric"><span>待审核订单</span><strong>${orders.length}</strong></div>
+        <div class="metric"><span>待发红包</span><strong>${pendingRewards.length}</strong></div>
+      </section>
+      <section class="card">
+        <h3>产品推荐管理</h3>
+        <div class="status" id="adminProductStatus">可以选择推荐到首页、产品列表，或两个位置都推荐。</div>
+        <table><thead><tr><th>产品</th><th>录入人</th><th>状态</th><th>操作</th></tr></thead><tbody>${adminProducts.length ? adminProducts.map(product => `<tr>
+          <td><a href="/product.html?id=${encodeURIComponent(product.product_id)}">${escapeHTML(product.title || "-")}</a><br><span class="status">${escapeHTML(product.brand_name || "-")} · ${escapeHTML(product.category || "-")}</span></td>
+          <td>${escapeHTML(product.creator_name || "-")}<br><span class="status">${escapeHTML(product.creator_member_no || "")}</span></td>
+          <td>${Number(product.recommend_home) === 1 || Number(product.recommend_list) === 1 ? `${Number(product.recommend_home) === 1 ? "首页" : ""}${Number(product.recommend_home) === 1 && Number(product.recommend_list) === 1 ? " / " : ""}${Number(product.recommend_list) === 1 ? "产品列表" : ""}` : "暂未推荐"}</td>
+          <td>
+            <div class="product-recommend-actions">
+              <div class="product-recommend-options">
+                <label><input type="checkbox" data-recommend-home="${escapeHTML(product.product_id)}" ${Number(product.recommend_home) === 1 ? "checked" : ""}> 首页</label>
+                <label><input type="checkbox" data-recommend-list="${escapeHTML(product.product_id)}" ${Number(product.recommend_list) === 1 ? "checked" : ""}> 产品列表</label>
+              </div>
+              <button class="product-recommend-btn" type="button" data-id="${escapeHTML(product.product_id)}">保存</button>
+            </div>
+          </td>
+        </tr>`).join("") : `<tr><td colspan="4">暂无产品</td></tr>`}</tbody></table>
+      </section>
+      <section class="card">
+        <h3>红包发放审核</h3>
+        <div class="status" id="adminRewardStatus">客服确认红包已经发出后，点击“发放成功”，用户那边才会算领取成功。</div>
+        <table class="reward-admin-table"><thead><tr><th>会员</th><th>月份</th><th>金额</th><th>状态</th><th>操作</th></tr></thead><tbody>${rewards.length ? rewards.map(r => {
+          const auditedBy = r.reviewed_by_name || r.paid_by_name || "";
+          const paidText = (r.status === "paid" || r.status === "claimed")
+            ? `已发放<br><span class="status">${escapeHTML(dateTimeText(r.paid_at || r.claimed_at))}<br>${auditedBy ? `审核：${escapeHTML(auditedBy)}` : ""}</span>`
+            : r.status === "rejected"
+              ? `不发放<br><span class="status">${escapeHTML(r.reject_reason || "")}${auditedBy ? `<br>审核：${escapeHTML(auditedBy)}` : ""}</span>`
+              : escapeHTML(rewardStatusText(r.status));
+          const detailHTML = `<div class="reward-audit-detail" id="rewardDetail-${escapeHTML(r.id)}" hidden>
+            <div><strong>红包来源：</strong>${escapeHTML(r.source_label || rewardSourceText(r.source_type))}</div>
+            <div><strong>排名核验：</strong>${escapeHTML(r.verify_text || "-")}</div>
+            <div><strong>申请金额：</strong>¥${escapeHTML(moneyText(r.amount))}，<strong>系统重算：</strong>¥${escapeHTML(moneyText(r.verify_expected_amount))}，${r.verify_amount_matched ? "金额一致" : "金额不一致"}</div>
+            <div><strong>重复发放：</strong>${r.verify_duplicate_paid ? "发现同用户同月已有发放记录" : "未发现重复发放"}</div>
+            <div><strong>申请时间：</strong>${escapeHTML(dateTimeText(r.requested_at))}</div>
+            ${auditedBy ? `<div><strong>审核客服：</strong>${escapeHTML(auditedBy)} ${r.reviewed_at ? ` · ${escapeHTML(dateTimeText(r.reviewed_at))}` : ""}</div>` : ""}
+          </div>`;
+          return `<tr>
+            <td><button class="reward-user-btn" type="button" data-reward-toggle="${escapeHTML(r.id)}">${escapeHTML(r.display_name || r.username || "-")}</button><br><span class="status">${escapeHTML(r.member_no || "")}</span>${detailHTML}</td>
+            <td>${escapeHTML(monthLabel(r.reward_month))}</td>
+            <td>¥${escapeHTML(moneyText(r.amount))}</td>
+            <td>${paidText}</td>
+            <td>${r.status === "pending" ? `<div class="reward-actions"><button class="reward-pay-btn" type="button" data-id="${escapeHTML(r.id)}">发放</button><button class="reward-reject-btn" type="button" data-id="${escapeHTML(r.id)}">不发放</button></div>` : `<span class="status">${escapeHTML(auditedBy || "")}</span>`}</td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="5">暂无红包申请</td></tr>`}</tbody></table>
+      </section>
+      <section class="card"><h3>会员管理</h3><table><thead><tr><th>会员</th><th>ID</th><th>角色</th><th>贡献值</th></tr></thead><tbody>${members.length ? members.map(m => `<tr><td>${escapeHTML(displayMemberName(m))}</td><td>${escapeHTML(m.member_no || "")}</td><td>${escapeHTML(m.role || "user")}</td><td>${escapeHTML(m.contribution_value || 0)}</td></tr>`).join("") : `<tr><td colspan="4">暂无会员数据</td></tr>`}</tbody></table></section>`;
+      document.querySelectorAll(".reward-user-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const detail = document.getElementById(`rewardDetail-${btn.dataset.rewardToggle}`);
+          if (detail) detail.hidden = !detail.hidden;
+        });
+      });
+      document.querySelectorAll(".product-recommend-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const status = document.getElementById("adminProductStatus");
+          const productId = btn.dataset.id;
+          const homeInput = document.querySelector(`[data-recommend-home="${productId}"]`);
+          const listInput = document.querySelector(`[data-recommend-list="${productId}"]`);
+          btn.disabled = true;
+          if (status) status.textContent = "正在更新推荐位置...";
+          try {
+            await api(`/api/admin/products/${encodeURIComponent(productId)}/recommend`, {
+              method: "POST",
+              body: JSON.stringify({ home: !!homeInput?.checked, list: !!listInput?.checked })
+            });
+            if (status) status.textContent = "推荐位置已更新。";
+            await renderAdmin(user);
+          } catch (error) {
+            if (status) {
+              status.textContent = error.message;
+              status.className = "status error";
+            }
+            btn.disabled = false;
+          }
+        });
+      });
+      document.querySelectorAll(".reward-pay-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const status = document.getElementById("adminRewardStatus");
+          btn.disabled = true;
+          if (status) status.textContent = "正在记录发放结果...";
+          try {
+            await api(`/api/admin/rewards/${encodeURIComponent(btn.dataset.id)}/paid`, { method: "POST" });
+            if (status) status.textContent = "已记录发放成功。";
+            await renderAdmin(user);
+          } catch (error) {
+            if (status) {
+              status.textContent = error.message;
+              status.className = "status error";
+            }
+            btn.disabled = false;
+          }
+        });
+      });
+      document.querySelectorAll(".reward-reject-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const reason = prompt("请输入不发放原因");
+          if (!reason || !reason.trim()) return;
+          const status = document.getElementById("adminRewardStatus");
+          btn.disabled = true;
+          if (status) status.textContent = "正在记录不发放结果...";
+          try {
+            await api(`/api/admin/rewards/${encodeURIComponent(btn.dataset.id)}/reject`, {
+              method: "POST",
+              body: JSON.stringify({ reason: reason.trim() })
+            });
+            if (status) status.textContent = "已记录不发放。";
+            await renderAdmin(user);
+          } catch (error) {
+            if (status) {
+              status.textContent = error.message;
+              status.className = "status error";
+            }
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+    function renderMemberHome(data) {
+      const user = data.user || {};
+      const name = displayMemberName(user);
+      const monthlyPoints = data.current_month_contribution ?? user.contribution_value ?? 0;
+      const createdText = user.created_at ? `已注册 ${daysSince(user.created_at)} 天` : "欢迎回来";
+      const avatarHTML = user.avatar_url ? `<img src="${escapeHTML(user.avatar_url)}" alt="">` : `<span>${escapeHTML(name.slice(0, 1).toUpperCase() || "我")}</span>`;
+      const logs = (data.contribution_logs || []).slice(0, 3);
+      const recentHTML = logs.length ? `<div class="member-credit-recent">${logs.map(log => {
+        const delta = Number(log.points_delta || 0);
+        const source = sourceTypeName(log.source_type) || log.title || "贡献值变化";
+        return `<div>${escapeHTML(source)} ${delta > 0 ? "+" : ""}${escapeHTML(delta)}</div>`;
+      }).join("")}</div>` : "";
+      const adminLink = user.role === "admin" ? `
+        <a class="member-home-link" href="/member.html?tab=admin">
+          <strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-shezhi"></use></svg></strong>
+          <span>设置管理</span>
+        </a>` : "";
+      content.innerHTML = `<section class="member-home-landing">
+        <strong class="member-home-title">我的</strong>
+        <a class="member-profile-card" href="/member.html?tab=profile">
+          <div class="member-profile-avatar">${avatarHTML}</div>
+          <div class="member-profile-copy">
+            <strong class="member-profile-name">${escapeHTML(name)}</strong>
+            <div class="member-profile-meta">ID ${escapeHTML(user.member_no || "-")} · ${escapeHTML(user.level_name || "普通会员")} · ${escapeHTML(createdText)}</div>
+          </div>
+        </a>
+        <section class="member-contribution-card" aria-label="个人贡献">
+          <div class="member-credit-inner">
+            <div class="member-credit-label">个人贡献</div>
+            <div class="member-credit-main">
+              <a class="member-credit-score" href="/member.html?tab=contribution">
+                <strong>${escapeHTML(monthlyPoints)}</strong>
+                <span>贡献值</span>
+              </a>
+              <div class="member-credit-progress">
+                <a href="/member.html?tab=tasks">攒贡献</a>
+              </div>
+            </div>
+            ${recentHTML}
+            <div class="member-credit-split"></div>
+          </div>
+          <div class="member-credit-footer">
+            <span>这是你的成长路，每一次都不一样</span>
+            <a href="/member.html?tab=contribution">去查看</a>
+          </div>
+        </section>
+        <div class="member-home-grid">
+          <a class="member-home-link" href="/member.html?tab=orders">
+            <strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-shangcheng"></use></svg></strong>
+            <span>我的购买记录</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=products">
+            <strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-gouwu"></use></svg></strong>
+            <span>我的产品</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=certificates">
+            <strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-star"></use></svg></strong>
+            <span>我的证书</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=friends">
+            <strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-tongxunlu"></use></svg></strong>
+            <span>我的朋友</span>
+          </a>
+          <a class="member-home-link" href="/member.html?tab=rewards">
+            <strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-qianbao"></use></svg></strong>
+            <span>我的奖励</span>
+          </a>
+          ${adminLink}
+        </div>
+      </section>`;
+    }
+    async function main() {
+      document.body.classList.toggle("member-home-screen", tab === "home");
+      document.querySelectorAll(".bottom-nav button[data-nav-url]").forEach(btn => {
+        btn.addEventListener("click", () => { location.href = btn.dataset.navUrl; });
+      });
+      document.getElementById("pageTitle").textContent = titles[tab] || "会员中心";
+      document.getElementById("backBtn").addEventListener("click", () => {
+        if (tab === "contribution-detail") location.href = `/member.html?tab=contribution${params.get("month") ? `&month=${encodeURIComponent(params.get("month"))}` : ""}`;
+        else if (tab === "certificate-detail") location.href = "/member.html?tab=certificates";
+        else location.href = "/member.html";
+      });
+      document.getElementById("cropCancelBtn").addEventListener("click", closeCropper);
+      document.getElementById("cropResetBtn").addEventListener("click", () => {
+        closeCropper();
+        document.getElementById("avatarInput")?.click();
+      });
+      document.getElementById("cropConfirmBtn").addEventListener("click", async () => {
+        if (!cropper) return;
+        cropper.getCroppedCanvas({ width: 480, height: 480, imageSmoothingQuality: "high" }).toBlob(blob => {
+          if (!blob) return;
+          avatarBlob = blob;
+          const preview = document.getElementById("avatarPreview");
+          if (preview) {
+            if (avatarObjectUrl) URL.revokeObjectURL(avatarObjectUrl);
+            avatarObjectUrl = URL.createObjectURL(blob);
+            preview.innerHTML = `<img src="${avatarObjectUrl}" alt="">`;
+          }
+          closeCropper();
+        }, "image/jpeg", .9);
+      });
+      try {
+        const data = await api("/api/member/dashboard");
+        renderProfile(data.user || {}, data);
+        if (tab === "home") renderMemberHome(data);
+        else if (tab === "profile") renderProfileForm(data.user || {});
+        else if (tab === "addresses") await renderAddresses();
+        else if (tab === "contribution") renderContribution(data);
+        else if (tab === "contribution-detail") renderContributionDetail(data);
+        else if (tab === "orders") renderOrders(data);
+        else if (tab === "products") renderMyProducts(data);
+        else if (tab === "certificates") renderCertificates(data);
+        else if (tab === "certificate-detail") renderCertificateDetail(data);
+        else if (tab === "friends") await renderFriends(data);
+        else if (tab === "rewards") renderRewards(data);
+        else if (tab === "tasks") renderTasks();
+        else if (tab === "admin") await renderAdmin(data.user || {});
+        else renderMemberHome(data);
+      } catch (error) {
+        content.innerHTML = `<section class="card"><div class="status error">${escapeHTML(error.message || "请先登录会员")}</div><button class="primary" onclick="location.href='/member.html?tab=home'">去登录</button></section>`;
+      }
+    }
+    main();
+  </script>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抖音商品评论分析 - 芈奈儿洗脸巾</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --panel: #ffffff;
+      --text: #1d2520;
+      --muted: #66736b;
+      --line: #dfe5dc;
+      --green: #207a54;
+      --green-soft: #e7f2eb;
+      --red: #b63a2f;
+      --red-soft: #f8e9e6;
+      --amber: #a56719;
+      --amber-soft: #fff0d8;
+      --blue: #315f9d;
+      --blue-soft: #e6eef8;
+      --shadow: 0 12px 28px rgba(31, 45, 36, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a { color: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246, 247, 244, .92);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--green);
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav a, button, select, input {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    .nav a {
+      padding: 8px 10px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    main {
+      width: min(1440px, calc(100vw - 36px));
+      margin: 22px auto 48px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(280px, 440px) 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .product-card {
+      overflow: hidden;
+    }
+
+    .product-media {
+      aspect-ratio: 1 / 1;
+      background: #eef2ed;
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 18px;
+    }
+
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h2, h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .product-info h2 {
+      font-size: 22px;
+      line-height: 1.35;
+    }
+
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .price {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--red);
+    }
+
+    .muted { color: var(--muted); }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 16px;
+    }
+
+    .metric .value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .metric .label {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+    }
+
+    .section {
+      padding: 18px;
+    }
+
+    .section h3 {
+      font-size: 17px;
+      margin-bottom: 14px;
+    }
+
+    .rating-row, .sku-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 10px;
+      background: #edf0eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+    }
+
+    .bar.red span { background: var(--red); }
+    .bar.blue span { background: var(--blue); }
+
+    .risk-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .risk-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 7px;
+      background: #fafbf9;
+      border: 1px solid var(--line);
+    }
+
+    .risk-dot {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .risk-item strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .risk-item small {
+      color: var(--muted);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #edf0eb;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .controls input {
+      min-width: 0;
+      padding: 10px 12px;
+    }
+
+    .controls select, .controls button {
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .controls button.active {
+      color: #fff;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .table-wrap {
+      max-height: 620px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f9faf8;
+      z-index: 1;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .rank.low {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .rank.mid {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .comment {
+      max-width: 520px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .empty-comment {
+      color: #9aa59d;
+      font-style: italic;
+    }
+
+    .recommendation {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .rec {
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fafbf9;
+    }
+
+    .rec strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .rec.good { border-color: #bcd8c5; background: var(--green-soft); }
+    .rec.warn { border-color: #edd0a5; background: var(--amber-soft); }
+    .rec.bad { border-color: #e7bdb7; background: var(--red-soft); }
+
+    @media (max-width: 980px) {
+      .hero, .analysis-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .controls { grid-template-columns: 1fr 1fr; }
+      .recommendation { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar { align-items: flex-start; padding: 12px 16px; }
+      .nav { display: none; }
+      main { width: min(100vw - 20px, 1440px); margin-top: 12px; }
+      .metrics { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: repeat(2, 1fr); }
+      .controls { grid-template-columns: 1fr; }
+      th:nth-child(4), td:nth-child(4), th:nth-child(5), td:nth-child(5) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">评</div>
+      <div>
+        <h1>芈奈儿洗脸巾同类产品分析</h1>
+        <p>商品详情、SKU 价格、评价风险和可筛选评论</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#overview">概览</a>
+      <a href="#details">详情</a>
+      <a href="#reviews">评价</a>
+      <a href="https://v.douyin.com/4YZyiJRZ0fY/" target="_blank" rel="noreferrer">抖音链接</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="overview">
+      <article class="panel product-card">
+        <div class="product-media">
+          <img src="douyin_detail_imgs/detail_2.jpg" alt="芈奈儿洗脸巾商品详情图">
+        </div>
+        <div class="product-info">
+          <p class="kicker">芈奈儿官方旗舰店</p>
+          <h2>MINAIER/芈奈儿一次性洗脸巾悬挂式洁面巾加大加厚家庭装擦脸巾柔</h2>
+          <div class="price-line">
+            <div class="price">¥19.90-209.90</div>
+            <div class="muted">抖音商品页价格区间</div>
+          </div>
+          <div class="tags">
+            <span class="tag">90g/m²</span>
+            <span class="tag">138抽/166抽/大提装</span>
+            <span class="tag">商品销量约 642万+</span>
+            <span class="tag">评论总量约 38万+</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="dashboard">
+        <div class="metrics">
+          <article class="panel metric">
+            <div class="value" id="totalCount">1000</div>
+            <div class="label">已读取评论</div>
+          </article>
+          <article class="panel metric">
+            <div class="value" id="textCount">97</div>
+            <div class="label">有文字评价</div>
+          </article>
+          <article class="panel metric">
+            <div class="value" id="lowCount">58</div>
+            <div class="label">3星及以下</div>
+          </article>
+          <article class="panel metric">
+            <div class="value" id="fiveRate">79.7%</div>
+            <div class="label">5星占比</div>
+          </article>
+        </div>
+
+        <div class="analysis-grid">
+          <article class="panel section">
+            <h3>评分结构</h3>
+            <div id="ratingBars"></div>
+          </article>
+          <article class="panel section">
+            <h3>结论</h3>
+            <div class="recommendation">
+              <div class="rec good">
+                <strong>可试</strong>
+                复购和 5 星评价很多，基础使用口碑不是空壳。
+              </div>
+              <div class="rec warn">
+                <strong>别囤</strong>
+                差评集中在变小、份量感不足、和直播描述不一致。
+              </div>
+              <div class="rec bad">
+                <strong>敏感肌谨慎</strong>
+                有掉毛、掉絮、吸水/韧性差的负面反馈。
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="analysis-grid" style="margin-top:18px">
+      <article class="panel section">
+        <h3>同类规格对比</h3>
+        <div id="skuBars"></div>
+      </article>
+      <article class="panel section">
+        <h3>高频风险点</h3>
+        <div class="risk-list" id="riskList"></div>
+      </article>
+    </section>
+
+    <section class="panel section" id="details" style="margin-top:18px">
+      <h3>商品详情图</h3>
+      <div class="gallery">
+        <img src="douyin_detail_imgs/detail_0.jpg" alt="品牌详情图">
+        <img src="douyin_detail_imgs/detail_1.jpg" alt="认证详情图">
+        <img src="douyin_detail_imgs/detail_2.jpg" alt="包装规格详情图">
+        <img src="douyin_detail_imgs/detail_3.jpg" alt="商品卖点详情图">
+      </div>
+    </section>
+
+    <section class="panel section" id="reviews" style="margin-top:18px">
+      <h3>评价明细</h3>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="搜关键词、SKU、用户名，例如：掉毛 / 太小 / 1000g">
+        <select id="rankSelect" title="星级筛选">
+          <option value="all">全部星级</option>
+          <option value="1">只看1星</option>
+          <option value="2">只看2星</option>
+          <option value="3">只看3星</option>
+          <option value="4">只看4星</option>
+          <option value="5">只看5星</option>
+          <option value="low">3星及以下</option>
+        </select>
+        <button id="textOnly" type="button">只看有文字</button>
+        <button id="riskOnly" type="button">只看风险</button>
+      </div>
+      <div class="muted" id="filterInfo" style="margin-bottom:10px"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>评分</th>
+              <th>评价</th>
+              <th>SKU</th>
+              <th>价格</th>
+              <th>用户</th>
+            </tr>
+          </thead>
+          <tbody id="reviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const riskRules = [
+      { key: "size", label: "规格/份量低于预期", words: ["太小", "小包", "越来越小", "138抽", "巴掌", "不划算", "贵"], hint: "多出现在 500g/1000g 规格" },
+      { key: "quality", label: "质量不稳定", words: ["质量差", "不好", "没以前", "不一样", "做工", "份量都不行", "假货"], hint: "老用户对比以前版本时更明显" },
+      { key: "lint", label: "掉毛/掉絮", words: ["掉毛", "掉絮", "絮丝", "不脱毛"], hint: "洗脸巾核心风险，敏感肌要看这个" },
+      { key: "match", label: "描述/直播不符", words: ["虚假", "描述不符", "没有抖音说", "和看到的不一样", "主播"], hint: "详情页展示和到手感受有落差" },
+      { key: "package", label: "包装/履约问题", words: ["包装", "客服", "地址", "快递", "勾子"], hint: "不是材质问题，但影响体验" }
+    ];
+
+    let comments = [];
+    let textOnly = false;
+    let riskOnly = false;
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let value = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (quoted) {
+          if (ch === '"' && next === '"') {
+            value += '"';
+            i++;
+          } else if (ch === '"') {
+            quoted = false;
+          } else {
+            value += ch;
+          }
+        } else if (ch === '"') {
+          quoted = true;
+        } else if (ch === ",") {
+          row.push(value);
+          value = "";
+        } else if (ch === "\n") {
+          row.push(value);
+          rows.push(row);
+          row = [];
+          value = "";
+        } else if (ch !== "\r") {
+          value += ch;
+        }
+      }
+      if (value || row.length) {
+        row.push(value);
+        rows.push(row);
+      }
+      const headers = rows.shift();
+      return rows.filter(r => r.length === headers.length).map(r => {
+        const item = {};
+        headers.forEach((h, i) => item[h] = r[i] || "");
+        item.rankNum = Number(item.rank) || 0;
+        item.priceNum = Number(item.price) || 0;
+        return item;
+      });
+    }
+
+    function isRiskComment(item) {
+      if (item.rankNum > 0 && item.rankNum <= 3) return true;
+      return riskRules.some(rule => rule.words.some(word => item.content.includes(word)));
+    }
+
+    function countBy(list, getter) {
+      return list.reduce((acc, item) => {
+        const key = getter(item);
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function pct(value, total) {
+      return total ? Math.round(value / total * 1000) / 10 : 0;
+    }
+
+    function renderMetrics() {
+      const total = comments.length;
+      const textCount = comments.filter(c => c.content.trim()).length;
+      const lowCount = comments.filter(c => c.rankNum > 0 && c.rankNum <= 3).length;
+      const fiveCount = comments.filter(c => c.rankNum === 5).length;
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("textCount").textContent = textCount;
+      document.getElementById("lowCount").textContent = lowCount;
+      document.getElementById("fiveRate").textContent = pct(fiveCount, total) + "%";
+    }
+
+    function renderRatingBars() {
+      const counts = countBy(comments, c => c.rank || "未知");
+      const total = comments.length;
+      const order = ["5", "4", "3", "2", "1", "11", "15"];
+      document.getElementById("ratingBars").innerHTML = order
+        .filter(rank => counts[rank])
+        .map(rank => {
+          const count = counts[rank];
+          const cls = Number(rank) <= 3 ? "red" : "";
+          return `<div class="rating-row">
+            <div>${rank}星</div>
+            <div class="bar ${cls}"><span style="width:${pct(count, total)}%"></span></div>
+            <div>${count}</div>
+          </div>`;
+        }).join("");
+    }
+
+    function renderSkuBars() {
+      const counts = countBy(comments, c => c.sku || "未知规格");
+      const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      const max = rows[0]?.[1] || 1;
+      document.getElementById("skuBars").innerHTML = rows.map(([sku, count]) => {
+        const sample = comments.find(c => c.sku === sku);
+        return `<div class="sku-row">
+          <div>${count}条</div>
+          <div>
+            <div style="font-size:13px;margin-bottom:6px">${escapeHTML(sku)}</div>
+            <div class="bar blue"><span style="width:${Math.round(count / max * 100)}%"></span></div>
+          </div>
+          <div>¥${sample?.price || "-"}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderRiskList() {
+      const textRows = comments.filter(c => c.content.trim());
+      const html = riskRules.map((rule, idx) => {
+        const matched = textRows.filter(c => rule.words.some(word => c.content.includes(word)));
+        return `<div class="risk-item">
+          <div class="risk-dot">${idx + 1}</div>
+          <div>
+            <strong>${rule.label}</strong>
+            <small>${rule.hint}</small>
+          </div>
+          <strong>${matched.length}</strong>
+        </div>`;
+      }).join("");
+      document.getElementById("riskList").innerHTML = html;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function filteredComments() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const rank = document.getElementById("rankSelect").value;
+      return comments.filter(item => {
+        if (rank === "low" && !(item.rankNum > 0 && item.rankNum <= 3)) return false;
+        if (rank !== "all" && rank !== "low" && item.rank !== rank) return false;
+        if (textOnly && !item.content.trim()) return false;
+        if (riskOnly && !isRiskComment(item)) return false;
+        if (query) {
+          const haystack = [item.content, item.sku, item.user_name, item.comment_time, item.price].join(" ").toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderReviews() {
+      const rows = filteredComments();
+      document.getElementById("filterInfo").textContent = `当前显示 ${rows.length} 条，原始样本 ${comments.length} 条`;
+      document.getElementById("reviewBody").innerHTML = rows.slice(0, 500).map(item => {
+        const rankCls = item.rankNum <= 3 && item.rankNum > 0 ? "low" : item.rankNum === 4 ? "mid" : "";
+        const content = item.content.trim()
+          ? escapeHTML(item.content)
+          : `<span class="empty-comment">空评，仅有星级</span>`;
+        return `<tr>
+          <td>${escapeHTML(item.comment_time)}</td>
+          <td><span class="rank ${rankCls}">${escapeHTML(item.rank)}星</span></td>
+          <td class="comment">${content}</td>
+          <td>${escapeHTML(item.sku)}</td>
+          <td>¥${escapeHTML(item.price)}</td>
+          <td>${escapeHTML(item.user_name)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function load() {
+      const response = await fetch("douyin_comments_1000.csv");
+      const text = await response.text();
+      comments = parseCSV(text);
+      renderMetrics();
+      renderRatingBars();
+      renderSkuBars();
+      renderRiskList();
+      renderReviews();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderReviews);
+    document.getElementById("rankSelect").addEventListener("change", renderReviews);
+    document.getElementById("textOnly").addEventListener("click", event => {
+      textOnly = !textOnly;
+      event.currentTarget.classList.toggle("active", textOnly);
+      renderReviews();
+    });
+    document.getElementById("riskOnly").addEventListener("click", event => {
+      riskOnly = !riskOnly;
+      event.currentTarget.classList.toggle("active", riskOnly);
+      renderReviews();
+    });
+
+    load().catch(error => {
+      document.getElementById("filterInfo").textContent = "评论数据读取失败，请通过本地服务器打开页面。";
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

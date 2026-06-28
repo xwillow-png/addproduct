@@ -1,0 +1,2971 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>产品详情 - 看中产品研发中心</title>
+  <link href="https://unpkg.com/filepond@4/dist/filepond.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/filepond-plugin-image-preview@4/dist/filepond-plugin-image-preview.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #fff;
+      --text: #172033;
+      --muted: #697386;
+      --line: #e5e8ef;
+      --blue: #1f5eff;
+      --red: #e53935;
+      --green: #12805c;
+      --shadow: 0 14px 34px rgba(20, 28, 45, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button { border: 0; border-radius: 8px; padding: 11px 15px; cursor: pointer; font-weight: 800; }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    .primary { background: var(--blue); color: #fff; }
+    .secondary { background: #eef1f6; color: var(--text); }
+    .danger { background: #fff0ef; color: var(--red); }
+    .mini-btn { padding: 8px 11px; font-size: 13px; }
+    .top-delete-btn { margin-left: auto; padding: 6px 9px; font-size: 12px; font-weight: 700; opacity: .72; }
+    .top-delete-btn:hover { opacity: 1; }
+    .topbar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 110px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+    .detail-layout { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 20px; padding: 18px; }
+    .detail-img { width: 100%; background: #f1f3f7; border-radius: 8px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center; }
+    .detail-img.linkable { cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
+    .detail-img.linkable:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(15,23,42,.08); }
+    .detail-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .placeholder-img { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); font-weight: 900; font-size: 42px; }
+    .detail-info h2 { margin: 0; font-size: 26px; line-height: 1.28; }
+    .detail-info h2.linkable { cursor: pointer; transition: color .16s ease; }
+    .detail-info h2.linkable:hover { color: #1f5eff; }
+    .price { margin: 14px 0; color: var(--red); font-size: 30px; font-weight: 900; }
+    .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .like-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; overflow: visible; transition: transform .18s ease, background .18s ease, color .18s ease; }
+    .like-btn .rose-icon { display: inline-block; font-size: 18px; line-height: 1; transform-origin: 50% 80%; }
+    .like-btn.liked { background: #fff0f4; color: #c01845; }
+    .like-btn.liked .rose-icon { animation: rosePulse 1.2s ease-in-out infinite; }
+    .like-btn.like-pop { animation: likeButtonPop .42s ease; }
+    .proof-toggle.active { background: #fff4d8; color: #8a5a00; box-shadow: inset 0 0 0 1px #f5c542; }
+    .like-toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #172033;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      animation: likeToast 1.35s ease forwards;
+      box-shadow: 0 10px 24px rgba(20, 28, 45, .18);
+    }
+    .rose-float {
+      position: absolute;
+      left: 16px;
+      bottom: 8px;
+      font-size: 21px;
+      pointer-events: none;
+      animation: roseFloat 1s ease-out forwards;
+    }
+    .feedback-box { display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; margin: 12px 0; }
+    .feedback-box textarea { grid-column: 1 / -1; min-height: 80px; resize: vertical; }
+    .proof-box { grid-template-columns: 1fr auto; align-items: start; }
+    .proof-result { grid-column: 1 / -1; display: none; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; padding: 12px; font-size: 13px; line-height: 1.7; }
+    .proof-result.visible { display: block; }
+    .proof-result strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .proof-result .ok { color: var(--green); font-weight: 800; }
+    .proof-result .bad { color: var(--red); font-weight: 800; }
+    .screenshot-panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 14px 0; }
+    .screenshot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .screenshot-head h3 { margin: 0 0 5px; font-size: 17px; }
+    .screenshot-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .screenshot-badge { flex: 0 0 auto; border-radius: 999px; background: #ecfdf5; color: var(--green); font-size: 12px; font-weight: 800; padding: 6px 10px; }
+    .screenshot-link { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; margin-left: 8px; text-decoration: none; vertical-align: middle; }
+    .upload-grid { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .upload-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+    #purchaseProofBox .upload-grid,
+    #surveyPurchaseProofBox .upload-grid { display: block; }
+    #purchaseProofBox .upload-actions,
+    #surveyPurchaseProofBox .upload-actions { display: grid; justify-content: stretch; }
+    #purchaseProofBox .upload-actions button,
+    #surveyPurchaseProofBox .upload-actions button { width: 100%; }
+    #purchaseProofBox .filepond--root,
+    #surveyPurchaseProofBox .filepond--root { margin: 12px 0 0; min-height: 96px; font-family: inherit; }
+    #purchaseProofBox .filepond--panel-root,
+    #surveyPurchaseProofBox .filepond--panel-root { background: #f9fbff; border: 1px dashed #b9c4d6; border-radius: 8px; }
+    #purchaseProofBox .filepond--drop-label,
+    #surveyPurchaseProofBox .filepond--drop-label { min-height: 94px; color: #64748b; }
+    #purchaseProofBox .filepond--drop-label label,
+    #surveyPurchaseProofBox .filepond--drop-label label { font-size: 16px; line-height: 1.7; }
+    #purchaseProofBox .filepond--label-action,
+    #surveyPurchaseProofBox .filepond--label-action { color: #64748b; text-decoration: none; font-weight: 800; }
+    #purchaseProofBox #submitPurchaseProofBtn,
+    #surveyPurchaseProofBox #submitSurveyPurchaseProofBtn { margin-top: 12px; min-height: 54px; border-radius: 8px; background: #7394f6; color: #fff; font-size: 18px; font-weight: 900; }
+    #purchaseProofBox #submitPurchaseProofBtn:disabled,
+    #surveyPurchaseProofBox #submitSurveyPurchaseProofBtn:disabled { opacity: 1; background: #7394f6; }
+    .filepond--root { margin-bottom: 0; font-family: inherit; }
+    .filepond--panel-root { background: #f8fafc; border: 1px dashed #b8c2d3; }
+    .filepond--drop-label { color: var(--muted); }
+    .filepond--drop-label label { font-size: 14px; line-height: 1.7; }
+    .filepond--item-panel { background: var(--blue); }
+    .filepond--file-action-button {
+      background: rgba(15, 23, 42, .9);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .24);
+    }
+    .filepond--file-action-button:hover,
+    .filepond--file-action-button:focus {
+      background: #0f172a;
+      color: #fff;
+    }
+    .filepond--file-action-button svg {
+      color: #fff;
+      fill: currentColor;
+    }
+    .filepond--file-info,
+    .filepond--file-status,
+    .filepond--file-info-main,
+    .filepond--file-info-sub,
+    .filepond--file-status-main,
+    .filepond--file-status-sub {
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, .55);
+    }
+    .ocr-preview { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; }
+    .ocr-preview.visible { display: block; }
+    .ocr-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .ocr-preview-head strong { font-size: 15px; }
+    .ocr-preview-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; }
+    .ocr-preview-item { padding: 10px; border-radius: 8px; background: #fff; border: 1px solid #e7ebf0; font-size: 13px; line-height: 1.6; }
+    .ocr-preview-item b { color: var(--red); }
+    .ocr-preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fff; color: var(--text); }
+    .kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .kv span:first-child { color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+    .metric { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+    .metric strong { display: block; font-size: 24px; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .detail-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .mini-panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-top: 14px; }
+    .mini-panel h3 { margin: 0 0 12px; font-size: 18px; }
+    .section-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .section-head-row h3 { margin: 0; }
+    .section-head-row .detail-actions { margin: 0; }
+    .section-head-row .admin-only.visible { display: flex; }
+    .section-head-row #importJustOneCommentsBtn { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+    .product-info-panel { margin-top: 28px; margin-bottom: 14px; }
+    .order-list { display: grid; gap: 10px; }
+    .order-card { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 12px; font-size: 13px; line-height: 1.7; }
+    .order-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .order-card .meta { color: var(--muted); }
+    .order-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .order-panel-head h3 { margin: 0; }
+    .order-panel-head .mini-btn { white-space: nowrap; }
+    .order-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .order-summary div { border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; padding: 10px; }
+    .order-summary strong { display: block; font-size: 20px; color: var(--text); }
+    .order-summary span { color: var(--muted); font-size: 12px; }
+    .product-origin-card { margin: 14px 0 12px; border: 1px solid #e8edf5; border-radius: 12px; background: linear-gradient(135deg,#ffffff,#f8fbff); padding: 12px; }
+    .origin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .origin-item { min-width: 0; border-radius: 10px; background: #f6f8fb; padding: 10px; }
+    .origin-item span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .origin-item strong { display: block; color: var(--text); font-size: 14px; line-height: 1.35; word-break: break-word; }
+    .origin-item .origin-count { color: #0f766e; font-size: 18px; }
+    .origin-item .recommend-slot { display: block; color: #172033; font-size: 14px; font-weight: 800; line-height: 1.35; word-break: break-word; }
+    .origin-item .recommend-meta { display: block; margin-top: 5px; color: #8a94a6; font-size: 11px; font-weight: 500; line-height: 1.35; letter-spacing: 0; }
+    .origin-item .recommend-meta + .recommend-meta { margin-top: 2px; color: #a2acbb; font-size: 10.5px; }
+    .ranking-list { display: grid; gap: 8px; }
+    .ranking-card { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fff; }
+    .ranking-no { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eef2f7; color: #475569; font-weight: 900; font-size: 13px; }
+    .ranking-card:nth-child(1) .ranking-no { background: #fff4d8; color: #9a6700; }
+    .ranking-card:nth-child(2) .ranking-no { background: #eef2ff; color: #4f46e5; }
+    .ranking-card:nth-child(3) .ranking-no { background: #fff1f2; color: #be123c; }
+    .ranking-user { min-width: 0; }
+    .ranking-user strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    .ranking-user span { color: var(--muted); font-size: 12px; }
+    .ranking-count { text-align: right; font-weight: 900; color: #0f766e; white-space: nowrap; }
+    .true-share-rank-list { display: grid; gap: 10px; }
+    .true-share-rank-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      border: 1px solid #e7ecf3;
+      border-radius: 14px;
+      padding: 13px;
+      background: linear-gradient(135deg, #ffffff, #f8fbff);
+      box-shadow: 0 10px 26px rgba(15,23,42,.06);
+    }
+    .true-share-rank-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #ff5f7e, #ffb15d);
+      opacity: .78;
+    }
+    .true-share-rank-card.top1 { background: linear-gradient(135deg, #fff8e7, #fff); border-color: #f8db91; }
+    .true-share-rank-card.top2 { background: linear-gradient(135deg, #f3f7ff, #fff); border-color: #cdd9ff; }
+    .true-share-rank-card.top3 { background: linear-gradient(135deg, #fff2f5, #fff); border-color: #ffc7d3; }
+    .true-share-rank-no {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: #111827;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 8px 16px rgba(15,23,42,.16);
+    }
+    .true-share-rank-card.top1 .true-share-rank-no { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .true-share-rank-card.top2 .true-share-rank-no { background: linear-gradient(135deg, #64748b, #94a3b8); }
+    .true-share-rank-card.top3 .true-share-rank-no { background: linear-gradient(135deg, #fb7185, #f43f5e); }
+    .true-share-rank-main { min-width: 0; }
+    .true-share-rank-user { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; }
+    .true-share-rank-avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, #dbeafe, #ffe4e6); color: #172033; font-size: 14px; font-weight: 900; }
+    .true-share-rank-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .true-share-rank-main strong { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .true-share-rank-score { text-align: right; color: #e11d48; font-weight: 900; white-space: nowrap; }
+    .true-share-rank-score span { color: #94a3b8; font-size: 12px; font-weight: 800; }
+    .proof-guide { display: inline-flex; align-items: center; justify-content: center; margin-top: 8px; border-radius: 999px; background: #172033; color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 900; text-decoration: none; }
+    .origin-button { width: 100%; text-align: left; border: 0; background: transparent; padding: 0; cursor: pointer; }
+    .origin-button strong { color: #0f766e; }
+    .product-share-row { align-items: center; }
+    .admin-recommend-actions { display: none; position: relative; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .admin-recommend-actions.visible { display: flex; }
+    .recommend-toggle.active { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .recommend-popover { display: none; position: absolute; z-index: 30; margin-top: 42px; right: 0; min-width: 210px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px; box-shadow: 0 18px 38px rgba(15,23,42,.16); }
+    .recommend-popover.open { display: grid; gap: 10px; }
+    .recommend-popover label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text); }
+    .recommend-popover input { width: 16px; height: 16px; accent-color: #16a34a; }
+    .recommend-popover .detail-actions { margin: 2px 0 0; justify-content: flex-end; }
+    .true-share-card { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px; font-size: 13px; line-height: 1.7; }
+    .true-share-card .meta { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .true-share-card h4 { margin: 0 0 4px; font-size: 15px; }
+    .true-share-card p { margin: 4px 0; white-space: pre-wrap; }
+    .true-share-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .true-share-like-btn.active { background: #fff0f4; color: #c01845; border-color: #ffd3df; cursor: default; }
+    .true-share-rank-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .true-share-rank-head .subsection-title { margin: 0; }
+    .true-share-rank-head .mini-btn { white-space: nowrap; background: #172033; color: #fff; }
+    .true-share-reward-card {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid #f7d58a;
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(135deg, #fff8e7, #fff 52%, #f8fbff);
+      box-shadow: 0 12px 30px rgba(245, 158, 11, .12);
+    }
+    .true-share-reward-card::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      right: -48px;
+      top: -54px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, .12);
+    }
+    .reward-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+    .reward-main span { display: block; color: #92400e; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .reward-main strong { display: block; color: #111827; font-size: 28px; line-height: 1; letter-spacing: 0; }
+    .reward-ai { border-radius: 999px; background: #172033; color: #fff; padding: 7px 10px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .reward-sub { position: relative; z-index: 1; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; color: #7a8599; font-size: 12px; line-height: 1.5; }
+    .reward-sub b { color: #c2410c; font-weight: 900; }
+    .true-share-form { display: grid; gap: 10px; border: 1px solid #e8edf5; border-radius: 12px; background: #f8fafc; padding: 12px; margin-bottom: 12px; }
+    .true-share-form select,.true-share-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fff; }
+    .true-share-form textarea { min-height: 76px; resize: vertical; }
+    .true-share-form .detail-actions { margin: 0; justify-content: flex-end; }
+    .subsection-title { margin: 16px 0 8px; font-size: 15px; font-weight: 900; color: var(--text); }
+    .feedback-form { display: grid; gap: 8px; margin: 14px 0 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+    .feedback-compose-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+    .feedback-form textarea { min-height: 86px; resize: vertical; border-color: transparent; background: #fff; }
+    #productFeedbackInput::placeholder { font-size: 12px; color: #98a2b3; line-height: 1.6; }
+    .feedback-compose-row .primary { min-width: 64px; height: 36px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+    .feedback-form .detail-actions { justify-content: flex-end; margin: 0; }
+    .feedback-card { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 12px; font-size: 13px; line-height: 1.7; }
+    .feedback-card .meta { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .feedback-card .content { white-space: pre-wrap; color: var(--text); }
+    .feedback-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 8px; }
+    .feedback-preview-head h4 { margin: 0; font-size: 15px; }
+    .feedback-preview-head button { flex: 0 0 auto; }
+    .chat-list { display: grid; gap: 8px; margin-bottom: 16px; }
+    .chat-time { justify-self: center; color: #8a94a6; font-size: 12px; line-height: 1; padding: 6px 10px; border-radius: 999px; background: #f3f5f8; }
+    .chat-message { display: flex; flex-direction: column; gap: 4px; max-width: 82%; }
+    .chat-message.mine { margin-left: auto; align-items: flex-end; }
+    .chat-message.boss { margin-right: auto; align-items: flex-start; }
+    .chat-bubble { padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .chat-message.mine .chat-bubble { background: #172033; color: #fff; border-bottom-right-radius: 3px; }
+    .chat-message.boss .chat-bubble { background: #eef4ff; color: #172033; border: 1px solid #dbe6ff; border-bottom-left-radius: 3px; }
+    .chat-meta { color: var(--muted); font-size: 12px; }
+    .public-tabs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: -2px -2px 16px; padding: 4px; border-radius: 16px; background: #edf1f7; overflow: hidden; }
+    .public-tabs::before { content: ""; position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); border-radius: 13px; background: #fff; box-shadow: 0 10px 24px rgba(15,23,42,.10); transform: translateX(0); transition: transform .26s cubic-bezier(.22,.8,.28,1), box-shadow .2s ease; }
+    .public-tabs.feedback-active::before { transform: translateX(100%); }
+    .public-tabs button { position: relative; z-index: 1; width: 100%; min-height: 52px; border: 0; border-radius: 13px; background: transparent; color: #697386; padding: 12px 8px 17px; font-size: 16px; font-weight: 900; white-space: nowrap; transition: color .22s ease, transform .18s ease; }
+    .public-tabs button.active { color: #172033; }
+    .public-tabs button.active::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 34px; height: 5px; border-radius: 999px; background: linear-gradient(90deg, #ff4064, #ff657c); transform: translateX(-50%); }
+    .public-tabs button:active { transform: scale(.98); }
+    .public-tab-panel { display: none; }
+    .public-tab-panel.active { display: block; animation: tabPanelFade .18s ease both; }
+    @keyframes tabPanelFade { from { opacity: .55; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .bar-row { display: grid; grid-template-columns: 72px 1fr 46px; gap: 10px; align-items: center; margin: 10px 0; font-size: 13px; }
+    .bar { height: 8px; background: #edf0f5; border-radius: 999px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--blue); }
+    .bar.low span { background: var(--red); }
+    .review-tools { display: grid; grid-template-columns: minmax(180px, 1fr); gap: 10px; margin-bottom: 10px; }
+    .status { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 8px 0; }
+    .status.ok { color: var(--green); }
+    .status.error { color: var(--red); }
+    .review-table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; background: #fff; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+    th { color: var(--muted); background: #f8f9fb; }
+    .comment-text { max-width: 520px; white-space: pre-wrap; line-height: 1.55; }
+    .rank-badge { display: inline-block; min-width: 44px; padding: 4px 7px; border-radius: 999px; background: #edf3ff; color: var(--blue); font-weight: 800; text-align: center; }
+    .rank-badge.low { background: #fff0ef; color: var(--red); }
+    .rank-badge.pending { background: #fff7ed; color: #c2410c; }
+    .review-action-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .review-action-row button { padding: 5px 8px; font-size: 12px; min-height: 28px; }
+    .survey-card {
+      overflow: hidden;
+      position: relative;
+      margin: 26px 0 28px;
+      padding: 20px;
+      border-color: rgba(31,94,255,.22);
+      background:
+        linear-gradient(180deg, rgba(245,248,255,.96), #fff 42%),
+        #fff;
+      box-shadow: 0 14px 34px rgba(31,57,105,.10);
+    }
+    .survey-card.survey-loading { display: none; }
+    .survey-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 5px;
+      background: linear-gradient(90deg, #1f5eff, #12b886, #f5c542);
+    }
+    .survey-card h3 { font-size: 20px; margin-top: 2px; }
+    .survey-card > .survey-intro { margin-bottom: 16px; }
+    .survey-intro { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .survey-step { display: none; padding: 14px; border: 1px solid rgba(31,94,255,.12); border-radius: 8px; background: #fbfcff; margin-top: 12px; transform-origin: 50% 0; }
+    .survey-step.active { display: block; animation: surveyEnter .28s ease both; }
+    .survey-step.leaving { display: block; animation: surveyLeave .34s ease both; }
+    .survey-card.survey-completed > .survey-intro,
+    .survey-card.survey-completed .survey-step { display: none !important; }
+    .survey-card.survey-needs-proof [data-step="purchase-proof-choice"] { display: block !important; animation: none; }
+    .survey-card.survey-needs-proof [data-step="purchase-proof-choice"] > h4,
+    .survey-card.survey-needs-proof [data-step="purchase-proof-choice"] > .survey-intro,
+    .survey-card.survey-needs-proof [data-step="purchase-proof-choice"] > .survey-choice-stack { display: none !important; }
+    .survey-card.survey-needs-proof #surveyPurchaseProofBox { display: block !important; margin-top: 0; }
+    .survey-step h4 { margin: 0 0 10px; font-size: 16px; }
+    .survey-options { display: flex; gap: 8px; flex-wrap: wrap; }
+    .survey-options button { transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease; }
+    .survey-options button.active {
+      background: linear-gradient(135deg, var(--blue), #12b886);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(31,94,255,.22);
+      transform: translateY(-1px);
+    }
+    .survey-choice-stack { display: grid; gap: 9px; max-width: none; }
+    .survey-choice-stack button { width: 100%; }
+    [data-step="purchase-proof-choice"] .survey-choice-stack { margin-left: 15px; margin-right: 15px; }
+    .survey-step textarea { min-height: 92px; resize: vertical; }
+    .survey-proof-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+    .certificate-card {
+      display: none;
+      margin-top: 14px;
+      padding: 22px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(245,197,66,.28), transparent 30%),
+        radial-gradient(circle at 78% 12%, rgba(31,94,255,.14), transparent 28%),
+        linear-gradient(135deg, #fffaf0, #fff, #f2f7ff);
+      border: 1px solid #ead9a2;
+      box-shadow: 0 18px 38px rgba(80,64,24,.12);
+      text-align: center;
+    }
+    .certificate-card.visible { display: block; }
+    .certificate-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 8px; }
+    .certificate-brand span { color: #4a5263; font-weight: 800; font-size: 18px; }
+    .certificate-user-line { margin: 2px 0 14px; }
+    .certificate-user-line strong { display: inline-block; color: #172033; font-size: 30px; line-height: 1.25; }
+    .certificate-year-brand { margin-top: 18px; }
+    .certificate-year-brand strong { color: #172033; font-size: 20px; }
+    .certificate-honor-line strong { color: #172033; font-size: 20px; letter-spacing: 1px; }
+    .certificate-card h3 { margin: 6px 0; font-size: 36px; letter-spacing: 2px; }
+    .certificate-version-mark { text-align: right; color: #697386; font-size: 12px; margin-top: 10px; }
+    .certificate-card p { margin: 6px 0; color: #4a5263; line-height: 1.8; }
+    .certificate-card strong { color: #172033; }
+    .certificate-actions { justify-content: center; }
+    @keyframes surveyEnter {
+      from { opacity: 0; transform: translateY(10px); background: linear-gradient(135deg, #f7fbff, #fff); }
+      to { opacity: 1; transform: translateY(0); background: #fbfcff; }
+    }
+    @keyframes surveyLeave {
+      0% { opacity: 1; transform: translateY(0) scale(1); background: #fbfcff; }
+      45% { opacity: .82; background: linear-gradient(135deg, rgba(31,94,255,.12), rgba(18,184,134,.12), rgba(245,197,66,.16)); }
+      100% { opacity: 0; transform: translateY(-12px) scale(.985); background: linear-gradient(135deg, rgba(31,94,255,.02), rgba(18,184,134,.02)); }
+    }
+    .auth-modal { position: fixed; inset: 0; z-index: 30; background: rgba(12,18,30,.46); display: none; place-items: center; padding: 18px; }
+    .auth-modal.visible { display: grid; }
+    .auth-card { width: min(460px, 100%); background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.22); }
+    .auth-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .auth-head h3 { margin: 0; }
+    .admin-only { display: none; }
+    .admin-only.visible { display: block; }
+    .bottom-action-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.96);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 30px rgba(20,28,45,.08);
+      backdrop-filter: blur(12px);
+    }
+    .bottom-action-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .bottom-action-inner button,
+    .bottom-action-inner a {
+      min-height: 48px;
+      border: 0;
+      border-radius: 8px;
+      background: #f2f4f8;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      overflow: visible;
+    }
+    .bottom-action-inner strong { display: inline-block; font-size: 18px; line-height: 1; transform-origin: 50% 80%; }
+    #bottomShareBtn strong { animation: rosePulse 1.2s ease-in-out infinite; }
+    .bottom-action-inner .like-pop { animation: likeButtonPop .42s ease; }
+    .bottom-action-inner .active { background: #fff0f4; color: #c01845; }
+    .bottom-action-inner .active strong { animation: rosePulse 1.2s ease-in-out infinite; }
+    .bottom-action-inner .section-active { background: #fff4d8; color: #8a5a00; box-shadow: inset 0 0 0 1px #f5c542; }
+    @keyframes rosePulse {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(7deg) scale(1.16); }
+    }
+    @keyframes likeButtonPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    @keyframes likeToast {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(.96); }
+      18%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(.98); }
+    }
+    @keyframes roseFloat {
+      0% { opacity: 0; transform: translate(0, 8px) rotate(-8deg) scale(.75); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(28px, -44px) rotate(18deg) scale(1.18); }
+    }
+    @media (max-width: 760px) {
+      .topbar-inner { align-items: center; }
+      .detail-layout { grid-template-columns: 1fr; padding: 12px; }
+      .detail-info h2 { font-size: 21px; }
+      .price { font-size: 24px; }
+      .feedback-box, .review-tools, .detail-sections { grid-template-columns: 1fr; }
+      .survey-proof-row { grid-template-columns: 1fr; }
+      .screenshot-head { display: block; }
+      .screenshot-badge { display: inline-block; margin-top: 10px; }
+      .upload-grid { display: block; }
+      .upload-actions { justify-content: stretch; }
+      .upload-actions button { width: 100%; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .order-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .origin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .survey-card { margin: 20px 0 22px; padding: 16px 14px; }
+      main { padding-left: 10px; padding-right: 10px; }
+      .bottom-action-inner { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="secondary mini-btn" id="backPageBtn" type="button">返回上一页</button>
+      <button class="danger admin-only top-delete-btn" id="deleteProductBtn" type="button">删除</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="detail-layout">
+        <div class="detail-img" id="detailImage"></div>
+        <div class="detail-info">
+          <h2 id="detailTitle">正在读取产品...</h2>
+          <div class="price" id="detailPrice"></div>
+          <div class="product-origin-card" id="productOriginCard"></div>
+          <div class="detail-actions product-share-row" style="margin-top:10px">
+            <button class="secondary mini-btn" id="copyProductShareBtn" type="button">复制我的分享链接</button>
+            <span class="status" id="productShareStatus"></span>
+            <div class="admin-recommend-actions admin-only" id="adminRecommendActions">
+              <button class="secondary mini-btn recommend-toggle" id="recommendMenuBtn" type="button">推荐</button>
+              <div class="recommend-popover" id="recommendPopover">
+                <label><input id="recommendHomeCheck" type="checkbox"> 首页</label>
+                <label><input id="recommendListCheck" type="checkbox"> 产品列表</label>
+                <div class="detail-actions">
+                  <button class="primary mini-btn" id="saveRecommendBtn" type="button">确定</button>
+                </div>
+              </div>
+              <span class="status" id="recommendStatus"></span>
+            </div>
+          </div>
+          <div class="screenshot-panel" id="commentScreenshotBox" style="display:none">
+            <div class="screenshot-head">
+              <div>
+                <h3>上传评论截图</h3>
+                <p><span id="commentScreenshotTip">上传这个相对应平台商品的评论。可以先打开商品链接，进入评论区页面截图后上传。上传后管理员识别会录入评价并计算贡献值。</span><a class="secondary mini-btn screenshot-link" id="openProductCommentLink" href="#" target="_blank" rel="noreferrer">打开商品链接进入评论区截图</a></p>
+              </div>
+              <span class="screenshot-badge">支持 JPG / PNG / WebP</span>
+            </div>
+            <input id="commentScreenshotInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <div class="upload-grid">
+              <div class="upload-actions">
+                <button class="secondary" id="clearCommentScreenshotBtn" type="button" style="display:none">清空</button>
+                <button class="primary" id="submitCommentScreenshotBtn" type="button">提交截图</button>
+              </div>
+            </div>
+            <div class="ocr-preview" id="commentOcrPreview">
+              <div class="ocr-preview-head">
+                <strong id="commentOcrPreviewTitle">识别结果</strong>
+                <span class="screenshot-badge" id="commentOcrPreviewCount">0 条</span>
+              </div>
+              <div class="ocr-preview-list" id="commentOcrPreviewList"></div>
+              <div class="ocr-preview-actions">
+                <button class="secondary" id="cancelCommentOcrBtn" type="button">重新上传</button>
+                <button class="primary" id="confirmCommentOcrBtn" type="button">确认录入评论</button>
+              </div>
+            </div>
+            <div class="status" id="commentScreenshotStatus">先选择截图，确认预览无误后再提交。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="metrics" id="detailMetrics"></div>
+
+    <section class="mini-panel survey-card survey-loading" id="productSurveyPanel">
+      <h3>产品调查反馈</h3>
+      <p class="survey-intro">帮小凤一家判断这个产品值不值得继续开发。喜欢这个产品并提交购买凭证后，完成反馈会生成一张荣誉证书，可以保存下载。</p>
+      <div class="survey-step active" data-step="like">
+        <h4>1、你喜欢这个产品吗？</h4>
+        <div class="survey-options">
+          <button class="secondary" type="button" data-survey-like="like">喜欢</button>
+          <button class="secondary" type="button" data-survey-like="dislike">不喜欢</button>
+        </div>
+      </div>
+      <div class="survey-step" data-step="purchased">
+        <h4>2、你是否购买过这个产品？</h4>
+        <div class="survey-options">
+          <button class="secondary" type="button" data-survey-purchased="yes">购买了</button>
+          <button class="secondary" type="button" data-survey-purchased="no">没购买</button>
+        </div>
+        <p class="survey-intro">如果已经购买，下一步可以选择现在提交购买凭证，也可以暂不提供。</p>
+      </div>
+      <div class="survey-step" data-step="purchase-proof-choice">
+        <h4>3、是否现在提交购买凭证？</h4>
+        <p class="survey-intro">提交购买凭证可以增加你的贡献值，系统会先自动识别订单编号、实付款和当前商品信息。</p>
+        <div class="screenshot-panel proof-box" id="surveyPurchaseProofBox" style="display:none">
+          <div class="screenshot-head">
+            <div>
+              <h3>上传购买凭证</h3>
+              <p>上传带有订单编号、实付款和当前商品信息的购买截图。系统会先自动识别，确认正确后再提交入库；审核通过后可以增加你的贡献值。</p>
+            </div>
+            <span class="screenshot-badge">支持 JPG / PNG / WebP</span>
+          </div>
+          <input id="surveyPurchaseProofInput" type="file" accept="image/png,image/jpeg,image/webp">
+          <div class="upload-grid">
+            <div class="upload-actions">
+              <button class="primary" id="submitSurveyPurchaseProofBtn" type="button" disabled>提交购买凭证</button>
+            </div>
+          </div>
+          <div class="proof-result" id="surveyPurchaseProofResult"></div>
+          <div class="status" id="surveyPurchaseProofStatus">先选择截图，系统识别成功后再提交。</div>
+        </div>
+        <div class="survey-choice-stack" style="margin-top:10px">
+          <button class="secondary" type="button" data-survey-proof-choice="skip">暂不提供</button>
+        </div>
+      </div>
+      <div class="survey-step" data-step="experience">
+        <h4>4、分享你使用或看待这个产品的感受</h4>
+        <textarea id="surveyExperienceInput" placeholder="例如：包装、价格、功效、直播间卖点、你担心的问题..."></textarea>
+        <div class="detail-actions">
+          <button class="primary" id="surveyExperienceNextBtn" type="button">下一步</button>
+        </div>
+      </div>
+      <div class="survey-step" data-step="preferred">
+        <h4>2、你喜欢同类型什么产品？</h4>
+        <textarea id="surveyPreferredInput" placeholder="可以写品牌、商品名、你喜欢它的原因。"></textarea>
+        <div class="detail-actions">
+          <button class="primary" id="surveyPreferredNextBtn" type="button">下一步</button>
+        </div>
+      </div>
+      <div class="survey-step" data-step="competitor">
+        <h4>3、是否有购买过其他同类产品的购物凭证？</h4>
+        <div class="survey-options">
+          <button class="secondary" type="button" data-survey-competitor="yes">有，可以上传</button>
+          <button class="secondary" type="button" data-survey-competitor="no">没有</button>
+        </div>
+        <div id="surveyCompetitorUploadBox" style="display:none;margin-top:12px">
+          <div class="survey-proof-row">
+            <input id="surveyCompetitorProofInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <button class="primary" id="surveyCompetitorUploadBtn" type="button">上传凭证</button>
+          </div>
+          <div class="detail-actions">
+            <button class="secondary" id="surveyCompetitorSkipBtn" type="button">暂不上传，继续下一题</button>
+          </div>
+          <div class="status" id="surveyCompetitorProofStatus">这里会按“竞争品牌购物凭证”分类保存，不判断是否为当前产品。</div>
+        </div>
+      </div>
+      <div class="survey-step" data-step="live">
+        <h4>4、如果我们直播卖这个产品，你会关注吗？</h4>
+        <div class="survey-options">
+          <button class="secondary" type="button" data-survey-live="yes">会关注</button>
+          <button class="secondary" type="button" data-survey-live="maybe">看价格和福利</button>
+          <button class="secondary" type="button" data-survey-live="no">不会关注</button>
+        </div>
+      </div>
+      <div class="status" id="surveyStatus"></div>
+      <div class="certificate-card" id="surveyCertificateCard">
+        <h3>荣誉证书</h3>
+        <div class="certificate-brand">
+          <span>小凤一家授予</span>
+        </div>
+        <p class="certificate-user-line"><strong id="certificateUserName">会员</strong></p>
+        <p class="certificate-year-brand"><strong id="certificateYearBrand">2026年度品质生活</strong></p>
+        <p class="certificate-honor-line"><strong id="certificateHonorTitle">荣誉体验官</strong></p>
+        <p>产品分类：<strong id="certificateCategory">-</strong></p>
+        <p>证书时间：<strong id="certificateTime">-</strong></p>
+        <p>证书编号：<strong id="certificateNo">-</strong> <span style="color:#697386;font-size:12px">可查询核对</span></p>
+        <div class="certificate-version-mark">第 <span id="certificateVersion">1</span> 版</div>
+        <div class="detail-actions certificate-actions">
+          <button class="primary" id="downloadCertificateBtn" type="button">保存下载证书</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mini-panel" id="myProductOrdersPanel" style="display:none">
+      <div class="order-panel-head">
+        <h3>我的购买记录</h3>
+        <button class="primary mini-btn" id="openPurchaseProofFromOrdersBtn" type="button">上传购物凭证</button>
+      </div>
+      <div class="order-list" id="myProductOrders"></div>
+      <div class="screenshot-panel proof-box" id="purchaseProofBox" style="display:none">
+        <div class="screenshot-head">
+          <div>
+            <h3>上传购买凭证</h3>
+            <p>上传带有订单编号、实付款和当前商品信息的购买截图。系统会先自动识别，确认正确后再提交入库；审核通过后可以增加你的贡献值。</p>
+          </div>
+          <span class="screenshot-badge">支持 JPG / PNG / WebP</span>
+        </div>
+        <input id="purchaseProofInput" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="upload-grid">
+          <div class="upload-actions">
+            <button class="primary" id="submitPurchaseProofBtn" type="button" disabled>提交购买凭证</button>
+          </div>
+        </div>
+        <div class="proof-result" id="purchaseProofResult"></div>
+        <div class="status" id="purchaseProofStatus">先选择截图，系统识别成功后再提交。</div>
+      </div>
+    </section>
+
+    <section class="mini-panel" id="productFeedbackPanel">
+      <h3>我想和品牌老板说的话</h3>
+      <div class="feedback-preview-head">
+        <h4 style="display:none">我已经说过的话</h4>
+        <button class="secondary mini-btn" id="toggleMyFeedbackBtn" type="button" style="display:none">查看更多</button>
+      </div>
+      <div class="chat-list" id="myProductFeedbackPreview"></div>
+      <div class="feedback-form">
+        <div class="feedback-compose-row">
+          <textarea id="productFeedbackInput" placeholder="如果金哥遇到这个品牌的老板了，你想让金哥替你问些什么问题？金哥可以做你的嘴替。"></textarea>
+          <button class="primary" id="submitProductFeedbackBtn" type="button">发送</button>
+        </div>
+        <div class="status" id="productFeedbackStatus"></div>
+      </div>
+    </section>
+
+    <section class="mini-panel product-info-panel" id="productInfoPanel">
+      <h3>商品信息</h3>
+      <div id="detailKv"></div>
+    </section>
+
+    <section class="mini-panel" id="trueSharePanel">
+      <div class="true-share-reward-card" id="trueShareRewardCard">
+        <div class="reward-main">
+          <div>
+            <span>本月真实分享奖金池</span>
+            <strong id="trueShareRewardPool">¥0.00</strong>
+          </div>
+          <div class="reward-ai">AI自动分配中</div>
+        </div>
+        <div class="reward-sub">
+          <span>按本月真实分享参与排行分配</span>
+          <span>当月倒计时：<b id="trueShareCountdown">--天 --:--:--</b></span>
+          <span>奖金池取当前商品本月购物凭证实付金额的 5%</span>
+        </div>
+      </div>
+      <div class="true-share-rank-head">
+        <div class="subsection-title">本月真实分享参与排行</div>
+        <button class="primary mini-btn" id="openTrueSharePageBtn" type="button">写真实使用感受</button>
+      </div>
+      <div class="status" id="trueShareStatus"></div>
+      <div class="ranking-list" id="trueShareRanking"></div>
+    </section>
+
+    <section class="mini-panel" id="publicProductTabsPanel">
+      <div class="public-tabs" role="tablist" aria-label="产品公开信息">
+        <button class="active" type="button" data-public-tab="orders">大家的购买凭证</button>
+        <button type="button" data-public-tab="feedback">大家的感受建议</button>
+      </div>
+      <div class="public-tab-panel active" id="publicOrdersTabPanel">
+        <div class="order-list" id="publicProductOrders"></div>
+      </div>
+      <div class="public-tab-panel" id="publicFeedbackTabPanel">
+        <div class="order-list" id="productFeedbackList"></div>
+      </div>
+    </section>
+
+    <section class="mini-panel">
+      <div class="section-head-row">
+        <h3>评价明细</h3>
+        <div class="detail-actions admin-only" id="commentImportActions">
+          <button class="primary mini-btn" id="importJustOneCommentsBtn" type="button">继续录入100条评论</button>
+        </div>
+      </div>
+      <div class="review-tools">
+        <input id="detailReviewSearch" placeholder="搜索评论关键词">
+      </div>
+      <div class="status admin-only" id="justOneImportStatus"></div>
+      <div class="status" id="detailReviewStatus"></div>
+      <div class="review-table-wrap">
+        <table>
+          <thead id="detailReviewHead">
+            <tr><th>时间</th><th>评分</th><th>评价</th><th>SKU</th><th>价格</th><th>用户</th></tr>
+          </thead>
+          <tbody id="detailReviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="auth-modal" id="justOneConfirmModal">
+    <div class="auth-card">
+      <div class="auth-head">
+        <h3>确认录入评论</h3>
+        <button class="secondary mini-btn" id="closeJustOneConfirmBtn" type="button">关闭</button>
+      </div>
+      <p id="justOneConfirmText" style="margin:0 0 14px;line-height:1.7">
+        是否立即录入？本次默认扫描100条评论，接口可能产生费用0.5元。确认后才会开始调用。
+      </p>
+      <div class="detail-actions">
+        <button class="primary" id="confirmJustOneImportBtn" type="button">确认立即录入</button>
+        <button class="secondary" id="cancelJustOneImportBtn" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-modal" id="memberLoginPromptModal">
+    <div class="auth-card">
+      <div class="auth-head">
+        <h3>请先登录</h3>
+        <button class="secondary mini-btn" id="closeMemberLoginPromptBtn" type="button">关闭</button>
+      </div>
+      <p style="margin:0 0 14px;line-height:1.7">
+        这个功能需要登录会员后才能操作。登录后可以喜欢产品、上传购买凭证和上传评价截图。
+      </p>
+      <div class="detail-actions">
+        <button class="primary" id="goMemberLoginBtn" type="button">去登录</button>
+        <button class="secondary" id="cancelMemberLoginPromptBtn" type="button">暂不登录</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-action-bar" aria-label="产品详情操作栏">
+    <div class="bottom-action-inner">
+      <button id="bottomShareBtn" type="button"><strong>🔗</strong><span>分享</span></button>
+      <button id="bottomProofBtn" type="button"><strong>🧾</strong><span>上传购物凭证</span></button>
+      <button id="bottomReviewBtn" type="button"><strong>💬</strong><span>真实使用感受</span></button>
+      <a href="/member.html"><strong>👤</strong><span>我的</span></a>
+    </div>
+  </nav>
+
+  <script src="https://unpkg.com/filepond-plugin-image-preview@4/dist/filepond-plugin-image-preview.min.js"></script>
+  <script src="https://unpkg.com/filepond@4/dist/filepond.min.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const productId = params.get("id");
+    const shareMemberNo = String(params.get("share") || params.get("friend") || "").replace(/\D+/g, "");
+    const PRODUCT_SURVEY_VERSION = 1;
+    let currentMember = null;
+    let product = null;
+    let detailComments = [];
+    let productFeedbackRows = [];
+    let trueShareRows = [];
+    let availableTrueShareOrders = [];
+    let myFeedbackExpanded = false;
+    let justOneImportProgress = null;
+    let pendingJustOneProductId = null;
+    let commentScreenshotPond = null;
+    let pendingCommentScreenshotUploadId = null;
+    let pendingCommentOcrComments = [];
+    let purchaseProofPond = null;
+    let surveyPurchaseProofPond = null;
+    let pendingPurchaseProof = null;
+    let pendingSurveyPurchaseProof = null;
+    let productShareStatusTimer = null;
+    let trueShareCountdownTimer = null;
+    let surveyState = {};
+    let currentSurvey = null;
+    let hasMyProductPurchaseProof = false;
+    let pendingCompetitorProof = null;
+    let surveyTransitionTimer = null;
+    let surveySaveTimer = null;
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch]));
+    }
+    function platformLabel(source) {
+      return { douyin: "抖音", taobao: "淘宝", tmall: "天猫", jd: "京东" }[source] || "未知平台";
+    }
+    function brandName(p) {
+      return p?.brand_name || "未知品牌";
+    }
+    function brandLogoURL(brand) {
+      const name = brand || "";
+      if (name.includes("棉花鹿") || name.toUpperCase().includes("COTTON DEER")) return "/assets/brand-logos/mianhualu-logo.png";
+      if (name.includes("轻迎") || name.toUpperCase().includes("QYING")) return "/assets/brand-logos/qingying-logo.png";
+      if (name.includes("柏瑞美") || name.toUpperCase().includes("PRAMY")) return "/assets/brand-logos/pramy-logo.svg";
+      return {
+        "全棉时代": "/assets/brand-logos/purcotton.png",
+        "MINAIER/芈奈儿": "/assets/brand-logos/minaier.jpg",
+        "芈奈儿": "/assets/brand-logos/minaier.jpg",
+        "棉花鹿": "/assets/brand-logos/mianhualu-logo.png",
+        "轻迎": "/assets/brand-logos/qingying-logo.png",
+        "柏瑞美": "/assets/brand-logos/pramy-logo.svg",
+        "PRAMY": "/assets/brand-logos/pramy-logo.svg",
+        "PRAMY/柏瑞美": "/assets/brand-logos/pramy-logo.svg"
+      }[brand] || "";
+    }
+    function money(p) {
+      if (!p) return "-";
+      const min = p.min_price || "";
+      const max = p.max_price || "";
+      if (min && max && String(min) !== String(max)) return `¥${min}-${max}`;
+      if (min || max) return `¥${min || max}`;
+      return "价格待补";
+    }
+    function dateOnly(value) {
+      if (!value) return "-";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value).slice(0, 10) || "-";
+      return `${date.getFullYear()}年${String(date.getMonth() + 1).padStart(2, "0")}月${String(date.getDate()).padStart(2, "0")}日`;
+    }
+    function commentDateTime(value) {
+      if (!value) return "-";
+      const raw = String(value).trim();
+      let date = new Date(raw);
+      if (Number.isNaN(date.getTime())) date = new Date(raw.replace(" ", "T"));
+      if (Number.isNaN(date.getTime())) return raw;
+      return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:${String(date.getSeconds()).padStart(2, "0")}`;
+    }
+    function chatTimeLabel(value) {
+      if (!value) return "";
+      const raw = String(value).trim();
+      let date = new Date(raw);
+      if (Number.isNaN(date.getTime())) date = new Date(raw.replace(" ", "T"));
+      if (Number.isNaN(date.getTime())) return raw;
+      const now = new Date();
+      if (now.getTime() - date.getTime() >= 0 && now.getTime() - date.getTime() <= 10 * 60 * 1000) return "刚刚";
+      const hhmm = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+      const sameDay = date.getFullYear() === now.getFullYear()
+        && date.getMonth() === now.getMonth()
+        && date.getDate() === now.getDate();
+      if (sameDay) return hhmm;
+      return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")} ${hhmm}`;
+    }
+    function countBy(list, getter) {
+      return list.reduce((acc, item) => {
+        const key = getter(item) || "未知";
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {});
+    }
+    function pct(count, total) {
+      if (!total) return 0;
+      return Math.max(4, Math.round(count / total * 100));
+    }
+    function isRiskReview(comment) {
+      const rank = Number(comment.rank_score) || 0;
+      const riskWords = ["掉毛", "太小", "不好", "差", "薄", "破", "味道", "过敏", "漏", "假", "不值"];
+      return (rank > 0 && rank <= 3) || riskWords.some(word => String(comment.content || "").includes(word));
+    }
+    function commentUserHTML(comment) {
+      const name = escapeHTML(comment.user_name || "-");
+      if (comment.screenshot_preview_url) {
+        return `<a href="${escapeHTML(comment.screenshot_preview_url)}" target="_blank" rel="noreferrer">${name}</a>`;
+      }
+      return name;
+    }
+    function orderStatusLabel(status) {
+      return {
+        pending: "待审核",
+        ai_passed: "AI初审通过",
+        certified: "已认证",
+        failed: "认证失败",
+        duplicate_suspected: "疑似重复",
+        cheat_suspected: "疑似作弊"
+      }[status] || status || "-";
+    }
+    function displayMemberName(user) {
+      if (!user) return "会员";
+      return user.display_name || user.nickname || (user.member_no ? `用户昵称${user.member_no}` : "") || user.username || "会员";
+    }
+    function commentReviewStatusLabel(status) {
+      return {
+        pending: "待审核",
+        approved: "已通过",
+        rejected: "已拒绝"
+      }[status] || "已通过";
+    }
+    async function api(path, options = {}) {
+      const resp = await fetch(path, {
+        credentials: "include",
+        headers: options.body && !(options.body instanceof FormData) ? { "Content-Type": "application/json" } : undefined,
+        ...options
+      });
+      const text = await resp.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = { ok: false, message: resp.status === 413 ? "图片太大，请压缩后再上传。" : "请求失败，请稍后重试。" };
+      }
+      if (!resp.ok || !data.ok) throw new Error(data.message || "请求失败");
+      return data;
+    }
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const input = document.createElement("input");
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+    }
+    function productShareUrl() {
+      return `${location.origin}/product.html?id=${encodeURIComponent(product.product_id)}&share=${encodeURIComponent(currentMember.member_no || "")}`;
+    }
+    function showBottomShareToast(message) {
+      const button = document.getElementById("bottomShareBtn");
+      if (!button) return;
+      button.querySelectorAll(".like-toast, .rose-float").forEach(el => el.remove());
+      const toast = document.createElement("span");
+      toast.className = "like-toast";
+      toast.textContent = message;
+      button.appendChild(toast);
+      setTimeout(() => toast.remove(), 1500);
+    }
+    async function copyProductShareLink(statusId, showBottomToast = false) {
+      const status = document.getElementById(statusId);
+      if (!product || !requireMemberAction(statusId)) return;
+      const url = productShareUrl();
+      await copyText(url);
+      if (status) {
+        status.textContent = "已复制分享链接，可以发给朋友了。";
+        status.className = "status ok";
+        if (statusId === "productShareStatus") {
+          clearTimeout(productShareStatusTimer);
+          productShareStatusTimer = setTimeout(() => {
+            status.textContent = "";
+            status.className = "status";
+          }, 10000);
+        }
+      }
+      if (showBottomToast) showBottomShareToast("已复制分享链接，可以发给朋友了。");
+    }
+    function formatFileSize(bytes) {
+      const size = Number(bytes) || 0;
+      if (size >= 1024 * 1024) return `${(size / 1024 / 1024).toFixed(1)}MB`;
+      if (size >= 1024) return `${Math.round(size / 1024)}KB`;
+      return `${size}B`;
+    }
+    function loadImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("图片读取失败"));
+        };
+        img.src = url;
+      });
+    }
+    async function compressImageForUpload(file, options = {}) {
+      const maxSide = options.maxSide || 2200;
+      const quality = options.quality || 0.88;
+      if (!file || !String(file.type || "").startsWith("image/")) {
+        return { file, filename: file?.name || "screenshot.jpg", compressed: false };
+      }
+      const img = await loadImageFile(file);
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+      const height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (!blob || blob.size >= file.size) {
+        return { file, filename: file.name || "screenshot.jpg", compressed: false };
+      }
+      const filename = String(file.name || "screenshot").replace(/\.[^.]+$/, "") + "-compressed.jpg";
+      let output = blob;
+      try {
+        output = new File([blob], filename, { type: "image/jpeg", lastModified: Date.now() });
+      } catch {
+        output.name = filename;
+      }
+      return {
+        file: output,
+        filename,
+        compressed: true,
+        originalSize: file.size,
+        compressedSize: blob.size
+      };
+    }
+    async function prepareCompressedUploadFile(file, status, label = "图片") {
+      if (!file) return null;
+      if (file.size > 35 * 1024 * 1024) {
+        throw new Error(`${label}超过 35MB，请先在手机相册里压缩或重新截图后再上传。`);
+      }
+      if (status) {
+        status.textContent = `正在压缩${label}，尽量保留文字清晰度...`;
+        status.className = "status";
+      }
+      let prepared = { file, filename: file.name, compressed: false };
+      try {
+        prepared = await compressImageForUpload(file, { maxSide: 2200, quality: 0.88 });
+      } catch {
+        prepared = { file, filename: file.name, compressed: false };
+      }
+      if (prepared.file.size > 20 * 1024 * 1024) {
+        throw new Error(`${label}压缩后仍超过 20MB，请重新截图或裁剪后再上传。`);
+      }
+      if (status) {
+        status.textContent = prepared.compressed
+          ? `${label}已压缩：${formatFileSize(prepared.originalSize)} → ${formatFileSize(prepared.compressedSize)}，正在上传...`
+          : `${label}无需压缩，正在上传...`;
+      }
+      return prepared;
+    }
+    function requireMemberAction(statusId) {
+      if (currentMember) return true;
+      const el = document.getElementById(statusId);
+      if (el) {
+        el.textContent = "请先登录会员后再操作。";
+        el.className = "status error";
+      }
+      openMemberLoginPrompt();
+      return false;
+    }
+    function openMemberLoginPrompt() {
+      document.getElementById("memberLoginPromptModal")?.classList.add("visible");
+    }
+    function closeMemberLoginPrompt() {
+      document.getElementById("memberLoginPromptModal")?.classList.remove("visible");
+    }
+    function goMemberLogin() {
+      closeMemberLoginPrompt();
+      window.location.href = "/member.html";
+    }
+    function renderPermissions() {
+      const admin = currentMember && currentMember.role === "admin";
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("visible", !!admin));
+      updateAdminRecommendButtons();
+    }
+    function switchPublicTab(tab) {
+      document.querySelector(".public-tabs")?.classList.toggle("feedback-active", tab === "feedback");
+      document.querySelectorAll("[data-public-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.publicTab === tab);
+      });
+      document.getElementById("publicOrdersTabPanel").classList.toggle("active", tab === "orders");
+      document.getElementById("publicFeedbackTabPanel").classList.toggle("active", tab === "feedback");
+    }
+    async function loadMember() {
+      try {
+        const data = await api("/api/auth/me");
+        currentMember = data.user || null;
+      } catch {
+        currentMember = null;
+      }
+      renderPermissions();
+    }
+    async function loadProduct() {
+      if (!productId) throw new Error("缺少商品ID");
+      const data = await api("/api/products?scope=accessible");
+      product = (data.products || []).find(p => String(p.product_id) === String(productId));
+      if (!product) throw new Error("商品不存在");
+      renderProduct();
+      await loadProductEngagement();
+      await loadMyProductOrders();
+      await loadTrueShares();
+      await loadProductSurvey();
+      await loadDetailComments();
+      await loadProductFeedback();
+      await loadJustOneImportProgress();
+      recordShareVisit();
+    }
+    async function recordShareVisit() {
+      if (!shareMemberNo || !product) return;
+      try {
+        localStorage.setItem(`product-share-${product.product_id}`, shareMemberNo);
+        await api("/api/member/share/visit", {
+          method: "POST",
+          body: JSON.stringify({
+            member_no: shareMemberNo,
+            product_id: product.product_id,
+            source_url: location.href
+          })
+        });
+      } catch {}
+    }
+    function imageHTML(p) {
+      if (p.image_url) return `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title)}">`;
+      return `<div class="placeholder-img">${escapeHTML((p.category || "产").slice(0, 1))}</div>`;
+    }
+    function openProductUrl() {
+      if (!product?.product_url) return;
+      window.open(product.product_url, "_blank", "noopener,noreferrer");
+    }
+    function renderProduct() {
+      document.title = `${product.title} - 产品详情`;
+      const productPlatform = platformLabel(product.source);
+      const imageBox = document.getElementById("detailImage");
+      const titleEl = document.getElementById("detailTitle");
+      imageBox.innerHTML = imageHTML(product);
+      titleEl.textContent = product.title;
+      imageBox.classList.toggle("linkable", !!product.product_url);
+      titleEl.classList.toggle("linkable", !!product.product_url);
+      document.getElementById("detailPrice").textContent = money(product);
+      renderProductOrigin();
+      placeProductSurveyPanel();
+      renderLikeButton();
+      const currentBrandName = brandName(product);
+      const shareButton = document.getElementById("copyProductShareBtn");
+      if (shareButton) shareButton.style.display = currentMember ? "inline-flex" : "none";
+      document.querySelector("#productFeedbackPanel h3").textContent = `我想和${currentBrandName}老板说的话`;
+      document.getElementById("productFeedbackInput").placeholder =
+        `如果金哥遇到${currentBrandName}的老板了，你想让金哥替你问些什么问题？金哥可以做你的嘴替。`;
+      document.getElementById("commentScreenshotTip").textContent =
+        `上传这个${productPlatform}商品的评论。可以先点击打开链接，进入评论区页面截图后上传。上传后管理员识别会录入评价并计算贡献值。`;
+      const commentLink = document.getElementById("openProductCommentLink");
+      if (product.product_url) {
+        commentLink.href = product.product_url;
+        commentLink.textContent = `打开${productPlatform}商品链接`;
+        commentLink.style.display = "inline-flex";
+      } else {
+        commentLink.style.display = "none";
+      }
+      document.getElementById("detailKv").innerHTML = [
+        ["产品分类", product.category || "未分类"],
+        ["品牌", brandName(product)],
+        ["平台", platformLabel(product.source)],
+        ["商品ID", product.product_id],
+        ["店铺", product.shop_name || "-"],
+        ["销量", product.sales_count ? Number(product.sales_count).toLocaleString("zh-CN") : "-"],
+        ["商品链接", `<a href="${escapeHTML(product.product_url)}" target="_blank" rel="noreferrer">打开商品</a>`],
+        ["更新时间", dateOnly(product.updated_at)]
+      ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("");
+    }
+    function openCreatorSharePage() {
+      if (!product) return;
+      window.location.href = `/creator-share.html?id=${encodeURIComponent(product.product_id)}`;
+    }
+    function renderProductOrigin() {
+      const card = document.getElementById("productOriginCard");
+      if (!card || !product) return;
+      const creator = product.creator_name || (product.creator_member_no ? `用户昵称${product.creator_member_no}` : "未记录");
+      const homeOn = Number(product.recommend_home) === 1;
+      const listOn = Number(product.recommend_list) === 1;
+      const hasRecommend = homeOn || listOn;
+      const recommender = hasRecommend ? (product.recommender_name || "管理员推荐") : "";
+      const recommendSlots = `${homeOn ? "首页" : ""}${homeOn && listOn ? " / " : ""}${listOn ? "产品列表" : ""}`;
+      const recommendText = hasRecommend
+        ? `<span class="recommend-slot">${escapeHTML(recommendSlots)}</span><span class="recommend-meta">${escapeHTML(recommender)}</span>`
+        : "暂未推荐";
+      card.innerHTML = `
+        <div class="origin-grid">
+          <div class="origin-item"><button class="origin-button" id="showCreatorSharesBtn" type="button"><span>录入会员</span><strong>${escapeHTML(creator)}</strong></button></div>
+          <div class="origin-item"><span>推荐位置</span><div class="recommend-info">${recommendText}</div></div>
+          <div class="origin-item"><span>喜欢人数</span><strong class="origin-count">${escapeHTML(product.liked_count || 0)}</strong></div>
+          <div class="origin-item"><span>提交购买凭证</span><strong class="origin-count">${escapeHTML(product.purchase_user_count || 0)}人 · ${escapeHTML(product.purchase_proof_count || 0)}次</strong></div>
+        </div>
+      `;
+      document.getElementById("showCreatorSharesBtn")?.addEventListener("click", openCreatorSharePage);
+      updateAdminRecommendButtons();
+    }
+    async function loadProductEngagement() {
+      const list = document.getElementById("purchaseProofRanking");
+      if (!product) return;
+      if (list) list.innerHTML = `<div class="empty">正在读取排行榜...</div>`;
+      try {
+        const data = await api(`/api/products/${product.product_id}/engagement`);
+        const stats = data.stats || {};
+        product.liked_count = stats.liked_count ?? product.liked_count ?? 0;
+        product.purchase_user_count = stats.purchase_user_count ?? product.purchase_user_count ?? 0;
+        product.purchase_proof_count = stats.purchase_proof_count ?? product.purchase_proof_count ?? 0;
+        renderProductOrigin();
+        if (!list) return;
+        const rows = data.ranking || [];
+        list.innerHTML = rows.length ? rows.map((row, index) => `
+          <div class="ranking-card">
+            <div class="ranking-no">${index + 1}</div>
+            <div class="ranking-user">
+              <strong>${escapeHTML(displayMemberName(row))}</strong>
+              <span>${escapeHTML(row.member_no ? `ID ${row.member_no}` : "")}${row.certified_count ? ` · 已通过${escapeHTML(row.certified_count)}次` : ""}</span>
+            </div>
+            <div class="ranking-count">${escapeHTML(row.proof_count || 0)}次</div>
+          </div>
+        `).join("") : `<div class="empty">还没有用户提交过购买凭证。</div>`;
+      } catch (error) {
+        if (list) list.innerHTML = `<div class="empty">排行榜暂时读取失败。</div>`;
+      }
+    }
+    function updateAdminRecommendButtons() {
+      if (!product) return;
+      const menuBtn = document.getElementById("recommendMenuBtn");
+      const homeCheck = document.getElementById("recommendHomeCheck");
+      const listCheck = document.getElementById("recommendListCheck");
+      if (!menuBtn || !homeCheck || !listCheck) return;
+      const homeOn = Number(product.recommend_home) === 1;
+      const listOn = Number(product.recommend_list) === 1;
+      homeCheck.checked = homeOn;
+      listCheck.checked = listOn;
+      menuBtn.classList.toggle("active", homeOn || listOn);
+      menuBtn.textContent = homeOn && listOn ? "已推荐：首页/产品列表" : homeOn ? "已推荐：首页" : listOn ? "已推荐：产品列表" : "推荐";
+    }
+    function toggleRecommendPopover(force) {
+      const popover = document.getElementById("recommendPopover");
+      if (!popover) return;
+      const nextOpen = typeof force === "boolean" ? force : !popover.classList.contains("open");
+      popover.classList.toggle("open", nextOpen);
+      if (nextOpen) updateAdminRecommendButtons();
+    }
+    async function saveProductRecommendation() {
+      if (!product || !currentMember || currentMember.role !== "admin") return;
+      const status = document.getElementById("recommendStatus");
+      const nextHome = document.getElementById("recommendHomeCheck").checked;
+      const nextList = document.getElementById("recommendListCheck").checked;
+      status.textContent = "正在更新推荐位...";
+      status.className = "status";
+      try {
+        const data = await api(`/api/admin/products/${product.product_id}/recommend`, {
+          method: "POST",
+          body: JSON.stringify({ home: nextHome, list: nextList })
+        });
+        product.recommend_home = data.home ? 1 : 0;
+        product.recommend_list = data.list ? 1 : 0;
+        product.is_recommended = data.recommended ? 1 : 0;
+        product.recommender_name = currentMember.display_name || currentMember.nickname || product.recommender_name;
+        product.recommended_at = new Date().toISOString();
+        updateAdminRecommendButtons();
+        renderProductOrigin();
+        toggleRecommendPopover(false);
+        status.textContent = "推荐位已更新。";
+        status.className = "status ok";
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      }
+    }
+    function trueShareCard(row, index = null) {
+      const rank = index === null ? "" : `<div class="ranking-no">${index + 1}</div>`;
+      const liked = Number(row.liked_by_me || 0) === 1;
+      return `<div class="${index === null ? "true-share-card" : "ranking-card"}">
+        ${rank}
+        <div class="${index === null ? "" : "ranking-user"}">
+          <h4>${escapeHTML(displayMemberName(row))}</h4>
+          <div class="meta">购买凭证：${escapeHTML(row.order_no || "-")} · ${escapeHTML(commentDateTime(row.created_at))}</div>
+          <p><strong>真实感受：</strong>${escapeHTML(row.feeling || "")}</p>
+          <p><strong>分享原因：</strong>${escapeHTML(row.reason || "")}</p>
+          ${index === null ? `<div class="true-share-actions"><span>${escapeHTML(row.like_count || 0)} 人点赞</span><button class="secondary mini-btn true-share-like-btn ${liked ? "active" : ""}" data-share-id="${escapeHTML(row.id)}" data-liked="${liked ? "1" : "0"}">${liked ? "已赞" : "点赞"}</button></div>` : ""}
+        </div>
+        ${index === null ? "" : `<div class="ranking-count">${escapeHTML(row.like_count || 0)}赞</div>`}
+      </div>`;
+    }
+    function renderPublicTrueShares() {
+      const list = document.getElementById("productFeedbackList");
+      if (!list) return;
+      if (!trueShareRows.length) {
+        list.innerHTML = `<div class="empty">还没有用户提交真实分享感受。</div>`;
+        return;
+      }
+      list.innerHTML = trueShareRows.map(row => trueShareCard(row)).join("");
+      bindTrueShareLikeButtons();
+    }
+    function demoTrueShareRows(rows) {
+      const demo = [
+        ["金哥不简单", "这个产品上手感很明显，卖点容易讲清楚。", 96],
+        ["用户昵称52819", "包装质感和价格带比较匹配，适合做直播间福利款。", 83],
+        ["小凤家体验官", "我最喜欢的是使用后不黏，复购理由比较强。", 76],
+        ["用户昵称67103", "同类产品里它的细节更稳定，适合做对比展示。", 68],
+        ["用户昵称90325", "真实体验比详情页更有说服力，建议强调使用场景。", 54],
+        ["用户昵称47281", "价格能再压一点会更有冲动购买感。", 49],
+        ["用户昵称81640", "适合送样试用，评论内容可挖掘空间大。", 41],
+        ["用户昵称35097", "如果有组合装，会更适合家庭用户下单。", 36],
+        ["用户昵称72416", "产品本身不错，但需要把核心卖点讲得更直接。", 28],
+        ["用户昵称19542", "我会关注直播，但希望先看到真实测试。", 21]
+      ];
+      const normalized = [...rows];
+      demo.forEach((item, index) => {
+        if (normalized.length >= 10) return;
+        normalized.push({
+          id: `demo-${index}`,
+          display_name: item[0],
+          feeling: item[1],
+          reason: "测试展示数据，不写入数据库。",
+          like_count: item[2],
+          comment_count: Math.max(0, Math.round(item[2] / 12)),
+          is_demo: true
+        });
+      });
+      return normalized.slice(0, 10);
+    }
+    function formatCountdown(seconds) {
+      const total = Math.max(0, Number(seconds || 0));
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor(total % 86400 / 3600);
+      const minutes = Math.floor(total % 3600 / 60);
+      const secs = Math.floor(total % 60);
+      return `${days}天 ${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    function renderTrueShareReward(reward = {}) {
+      const pool = Number(reward.reward_pool || 0);
+      const purchaseAmount = Number(reward.monthly_purchase_amount || 0);
+      document.getElementById("trueShareRewardPool").textContent = `¥${pool.toFixed(2)}`;
+      const countdown = document.getElementById("trueShareCountdown");
+      let secondsLeft = Number(reward.seconds_left || 0);
+      countdown.textContent = formatCountdown(secondsLeft);
+      if (trueShareCountdownTimer) clearInterval(trueShareCountdownTimer);
+      trueShareCountdownTimer = setInterval(() => {
+        secondsLeft = Math.max(0, secondsLeft - 1);
+        countdown.textContent = formatCountdown(secondsLeft);
+      }, 1000);
+      const card = document.getElementById("trueShareRewardCard");
+      card.dataset.purchaseAmount = purchaseAmount.toFixed(2);
+    }
+    function trueShareRankCard(row, index) {
+      const topClass = index < 3 ? ` top${index + 1}` : "";
+      const avatar = row.avatar_url
+        ? `<img src="${escapeHTML(row.avatar_url)}" alt="">`
+        : escapeHTML(displayMemberName(row).slice(0, 1).toUpperCase());
+      return `<div class="true-share-rank-card${topClass}">
+        <div class="true-share-rank-no">${index + 1}</div>
+        <div class="true-share-rank-main">
+          <div class="true-share-rank-user">
+            <div class="true-share-rank-avatar">${avatar}</div>
+            <strong>${escapeHTML(displayMemberName(row))}${row.is_demo ? " · 测试" : ""}</strong>
+          </div>
+        </div>
+        <div class="true-share-rank-score">${escapeHTML(row.like_count || 0)}<span>赞</span></div>
+      </div>`;
+    }
+    async function loadTrueShares() {
+      if (!product) return;
+      const creatorBox = document.getElementById("creatorTrueShares");
+      const rankingBox = document.getElementById("trueShareRanking");
+      const form = document.getElementById("trueShareForm");
+      try {
+        const data = await api(`/api/products/${product.product_id}/true-shares`);
+        trueShareRows = data.shares || [];
+        availableTrueShareOrders = data.available_orders || [];
+        const creatorRows = data.creator_shares || [];
+        if (creatorBox) {
+          creatorBox.innerHTML = creatorRows.length ? creatorRows.map(row => trueShareCard(row)).join("") : `<div class="empty">录入人还没有提交真实感受和原因。</div>`;
+        }
+        renderTrueShareReward(data.reward || {});
+        const rankingRows = data.monthly_ranking || data.ranking || [];
+        rankingBox.classList.add("true-share-rank-list");
+        rankingBox.innerHTML = rankingRows.length
+          ? rankingRows.map((row, index) => trueShareRankCard(row, index)).join("")
+          : `<div class="empty">本月还没有真实分享参与排行。</div>`;
+        renderPublicTrueShares();
+        renderTrueShareForm();
+      } catch (error) {
+        if (creatorBox) creatorBox.innerHTML = `<div class="empty">真实分享暂时读取失败。</div>`;
+        rankingBox.innerHTML = `<div class="empty">真实分享排行榜暂时读取失败。</div>`;
+        document.getElementById("productFeedbackList").innerHTML = `<div class="empty">大家的真实分享感受暂时读取失败。</div>`;
+        if (form) form.style.display = "none";
+      }
+    }
+    function renderTrueShareForm() {
+      const form = document.getElementById("trueShareForm");
+      const select = document.getElementById("trueShareOrderSelect");
+      if (!form || !select) return;
+      if (!currentMember) {
+        form.style.display = "none";
+        return;
+      }
+      form.style.display = "";
+      const status = document.getElementById("trueShareStatus");
+      if (!availableTrueShareOrders.length) {
+        select.innerHTML = `<option value="">没有可用于真实分享的购买凭证，请先上传新的购买凭证</option>`;
+        document.getElementById("submitTrueShareBtn").disabled = true;
+        if (status) {
+          status.innerHTML = `分享自己的感受前，需要先上传一次这个商品的购物凭证。<br><button class="proof-guide" id="openProofFromTrueShareBtn" type="button">去上传购物凭证</button>`;
+          status.className = "status";
+          document.getElementById("openProofFromTrueShareBtn")?.addEventListener("click", () => togglePurchaseProofBox(true));
+        }
+      } else {
+        select.innerHTML = availableTrueShareOrders.map(order => `<option value="${escapeHTML(order.id)}">订单 ${escapeHTML(order.order_no || "-")} · ¥${escapeHTML(order.purchase_amount || "0.00")} · ${escapeHTML(orderStatusLabel(order.status))}</option>`).join("");
+        document.getElementById("submitTrueShareBtn").disabled = false;
+        if (status && !status.classList.contains("ok") && !status.classList.contains("error")) status.textContent = "";
+      }
+    }
+    async function submitTrueShare() {
+      if (!product || !requireMemberAction("trueShareStatus")) return;
+      const status = document.getElementById("trueShareStatus");
+      const button = document.getElementById("submitTrueShareBtn");
+      const orderId = document.getElementById("trueShareOrderSelect").value;
+      const feeling = document.getElementById("trueShareFeelingInput").value.trim();
+      const reason = document.getElementById("trueShareReasonInput").value.trim();
+      button.disabled = true;
+      status.textContent = "正在提交真实分享...";
+      status.className = "status";
+      try {
+        await api(`/api/products/${product.product_id}/true-shares`, {
+          method: "POST",
+          body: JSON.stringify({ order_id: orderId, feeling, reason })
+        });
+        document.getElementById("trueShareFeelingInput").value = "";
+        document.getElementById("trueShareReasonInput").value = "";
+        status.textContent = "真实分享已提交。";
+        status.className = "status ok";
+        await loadTrueShares();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      } finally {
+        button.disabled = !availableTrueShareOrders.length;
+      }
+    }
+    function bindTrueShareLikeButtons() {
+      document.querySelectorAll(".true-share-like-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!requireMemberAction("trueShareStatus")) return;
+          if (btn.dataset.liked === "1") return;
+          btn.disabled = true;
+          try {
+            await api(`/api/true-shares/${btn.dataset.shareId}/like`, {
+              method: "POST",
+              body: JSON.stringify({ liked: true })
+            });
+            await loadTrueShares();
+          } catch (error) {
+            const status = document.getElementById("trueShareStatus");
+            status.textContent = error.message;
+            status.className = "status error";
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+    function placeProductSurveyPanel() {
+      const panel = document.getElementById("productSurveyPanel");
+      const ordersPanel = document.getElementById("myProductOrdersPanel");
+      const feedbackPanel = document.getElementById("productFeedbackPanel");
+      const infoPanel = document.getElementById("productInfoPanel");
+      const trueSharePanel = document.getElementById("trueSharePanel");
+      const publicTabsPanel = document.getElementById("publicProductTabsPanel");
+      const heroPanel = document.querySelector("main > .panel");
+      if (panel && heroPanel && panel.previousElementSibling !== heroPanel) {
+        heroPanel.insertAdjacentElement("afterend", panel);
+      }
+      if (panel && ordersPanel && ordersPanel.previousElementSibling !== panel) {
+        panel.insertAdjacentElement("afterend", ordersPanel);
+      }
+      if (ordersPanel && feedbackPanel && feedbackPanel.previousElementSibling !== ordersPanel) {
+        ordersPanel.insertAdjacentElement("afterend", feedbackPanel);
+      }
+      if (feedbackPanel && infoPanel && infoPanel.previousElementSibling !== feedbackPanel) {
+        feedbackPanel.insertAdjacentElement("afterend", infoPanel);
+      }
+      if (infoPanel && trueSharePanel && trueSharePanel.previousElementSibling !== infoPanel) {
+        infoPanel.insertAdjacentElement("afterend", trueSharePanel);
+      }
+      if (trueSharePanel && publicTabsPanel && publicTabsPanel.previousElementSibling !== trueSharePanel) {
+        trueSharePanel.insertAdjacentElement("afterend", publicTabsPanel);
+      }
+    }
+    function renderLikeButton(animated = false) {
+      const bottomButton = document.getElementById("bottomShareBtn");
+      if (animated && bottomButton) {
+        bottomButton.classList.remove("like-pop");
+        void bottomButton.offsetWidth;
+        bottomButton.classList.add("like-pop");
+      }
+    }
+    function showLikeAnimation(message) {
+      const button = document.getElementById("bottomShareBtn");
+      if (!button) return;
+      button.querySelectorAll(".like-toast, .rose-float").forEach(el => el.remove());
+      const toast = document.createElement("span");
+      toast.className = "like-toast";
+      toast.textContent = message;
+      button.appendChild(toast);
+      const rose = document.createElement("span");
+      rose.className = "rose-float";
+      rose.textContent = product?.liked_by_me ? "🌹" : "👋";
+      button.appendChild(rose);
+      setTimeout(() => {
+        toast.remove();
+        rose.remove();
+      }, 1400);
+    }
+    async function toggleLikeCurrentProduct() {
+      if (!product || !requireMemberAction("detailReviewStatus")) return;
+      const nextLiked = !Number(product.liked_by_me);
+      const button = document.getElementById("bottomShareBtn");
+      if (button) button.disabled = true;
+      try {
+        await api(`/api/products/${product.product_id}/like`, {
+          method: "POST",
+          body: JSON.stringify({ liked: nextLiked })
+        });
+        product.liked_by_me = nextLiked ? 1 : 0;
+        product.liked_count = Math.max(0, Number(product.liked_count || 0) + (nextLiked ? 1 : -1));
+        renderProductOrigin();
+        renderLikeButton(true);
+        showLikeAnimation(nextLiked ? "已喜欢这个产品" : "已取消喜欢");
+        if (currentMember) loadProductSurvey();
+      } catch (error) {
+        document.getElementById("detailReviewStatus").textContent = error.message;
+        document.getElementById("detailReviewStatus").className = "status error";
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+    async function deleteCurrentProduct() {
+      if (!product || !currentMember || currentMember.role !== "admin") return;
+      const ok = confirm(`确认删除这个商品吗？\n\n${product.title}\n\n删除后商品会从产品列表移除，相关评论、喜欢、反馈和截图记录会一并清理。`);
+      if (!ok) return;
+      const button = document.getElementById("deleteProductBtn");
+      const status = document.getElementById("detailReviewStatus");
+      button.disabled = true;
+      status.textContent = "正在删除商品...";
+      status.className = "status";
+      try {
+        await api(`/api/admin/products/${product.product_id}`, { method: "DELETE" });
+        status.textContent = "商品已删除，正在返回产品列表。";
+        status.className = "status ok";
+        setTimeout(() => {
+          window.location.href = "/products.html";
+        }, 600);
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+        button.disabled = false;
+      }
+    }
+    function setBottomSection(active) {
+      const proofActive = active === "proof";
+      const reviewActive = active === "review";
+      document.getElementById("bottomProofBtn").classList.toggle("section-active", proofActive);
+      document.getElementById("bottomReviewBtn").classList.toggle("section-active", reviewActive);
+      document.getElementById("purchaseProofBox").style.display = proofActive ? "block" : "none";
+      document.getElementById("commentScreenshotBox").style.display = reviewActive ? "block" : "none";
+    }
+    function surveyPurchaseProofIsActive() {
+      const panel = document.getElementById("productSurveyPanel");
+      const box = document.getElementById("surveyPurchaseProofBox");
+      if (!panel || !box) return false;
+      return panel.classList.contains("survey-needs-proof") || box.style.display === "block";
+    }
+    function routeToSurveyPurchaseProofIfActive() {
+      if (!surveyPurchaseProofIsActive()) return false;
+      if (!requireMemberAction("surveyPurchaseProofStatus")) return true;
+      setBottomSection("");
+      document.getElementById("bottomProofBtn").classList.add("section-active");
+      const box = document.getElementById("surveyPurchaseProofBox");
+      box.style.display = "block";
+      setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      return true;
+    }
+    function togglePurchaseProofBox(forceOpen) {
+      if (routeToSurveyPurchaseProofIfActive()) return;
+      if (!requireMemberAction("purchaseProofStatus")) return;
+      const box = document.getElementById("purchaseProofBox");
+      const opening = typeof forceOpen === "boolean" ? forceOpen : box.style.display === "none";
+      setBottomSection(opening ? "proof" : "");
+      if (opening) {
+        setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      }
+    }
+    function openSurveyPurchaseProofBox() {
+      if (!requireMemberAction("surveyPurchaseProofStatus")) return;
+      const box = document.getElementById("surveyPurchaseProofBox");
+      box.style.display = "block";
+      setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    }
+    function openCommentScreenshotBox() {
+      if (!requireMemberAction("commentScreenshotStatus")) return;
+      setBottomSection("review");
+      document.getElementById("bottomProofBtn").classList.remove("section-active");
+      document.getElementById("commentScreenshotBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      const status = document.getElementById("commentScreenshotStatus");
+      status.textContent = "请选择评论截图，确认预览无误后提交。";
+      status.className = "status";
+    }
+    function purchaseProofRefs(context = "order") {
+      const survey = context === "survey";
+      return {
+        inputId: survey ? "surveyPurchaseProofInput" : "purchaseProofInput",
+        submitId: survey ? "submitSurveyPurchaseProofBtn" : "submitPurchaseProofBtn",
+        resultId: survey ? "surveyPurchaseProofResult" : "purchaseProofResult",
+        statusId: survey ? "surveyPurchaseProofStatus" : "purchaseProofStatus",
+        get pond() { return survey ? surveyPurchaseProofPond : purchaseProofPond; },
+        set pond(value) {
+          if (survey) surveyPurchaseProofPond = value;
+          else purchaseProofPond = value;
+        },
+        get pending() { return survey ? pendingSurveyPurchaseProof : pendingPurchaseProof; },
+        set pending(value) {
+          if (survey) pendingSurveyPurchaseProof = value;
+          else pendingPurchaseProof = value;
+        }
+      };
+    }
+    function resetPurchaseProofResult(message = "先选择截图，系统识别成功后再提交。", context = "order") {
+      const refs = purchaseProofRefs(context);
+      refs.pending = null;
+      document.getElementById(refs.submitId).disabled = true;
+      document.getElementById(refs.resultId).classList.remove("visible");
+      document.getElementById(refs.resultId).innerHTML = "";
+      const status = document.getElementById(refs.statusId);
+      status.textContent = message;
+      status.className = "status";
+    }
+    function renderPurchaseProofResult(data, context = "order") {
+      const refs = purchaseProofRefs(context);
+      const result = document.getElementById(refs.resultId);
+      const matched = !!data.product_matched;
+      result.innerHTML = `
+        <strong>请确认识别结果是否正确</strong>
+        <div>订单编号：${escapeHTML(data.order_no || "-")}</div>
+        <div>实付款：¥${escapeHTML(data.purchase_amount || "0.00")}</div>
+        <div>商品匹配：<span class="${matched ? "ok" : "bad"}">${matched ? "已匹配当前产品" : "未匹配当前产品"}</span></div>
+        ${data.matched_keywords?.length ? `<div>匹配关键词：${escapeHTML(data.matched_keywords.join(" / "))}</div>` : ""}
+      `;
+      result.classList.add("visible");
+    }
+    async function analyzePurchaseProof(file, context = "order") {
+      const refs = purchaseProofRefs(context);
+      if (!product || !requireMemberAction(refs.statusId)) return;
+      const status = document.getElementById(refs.statusId);
+      if (!file) {
+        status.textContent = "请先上传带有订单编号的购买截图。";
+        status.className = "status error";
+        return;
+      }
+      refs.pending = null;
+      document.getElementById(refs.submitId).disabled = true;
+      document.getElementById(refs.resultId).classList.remove("visible");
+      try {
+        const prepared = await prepareCompressedUploadFile(file, status, "购买凭证截图");
+        const form = new FormData();
+        form.append("proof", prepared.file, prepared.filename || file.name || "purchase-proof.jpg");
+        form.append("purchase_platform", product.source || "douyin");
+        status.textContent = `${status.textContent} 正在识别订单编号、实付款和商品信息...`;
+        const data = await api(`/api/products/${product.product_id}/purchase-proof`, { method: "POST", body: form });
+        refs.pending = data;
+        renderPurchaseProofResult(data, context);
+        document.getElementById(refs.submitId).disabled = false;
+        status.textContent = "识别完成，请确认上方订单编号、实付款和商品匹配无误后提交。";
+        status.className = "status ok";
+      } catch (error) {
+        status.textContent = error.message || "没有识别到订单编号，请上传带有订单编号的购买截图。";
+        status.className = "status error";
+      }
+    }
+    async function submitPurchaseProof(context = "order") {
+      const refs = purchaseProofRefs(context);
+      if (!product || !requireMemberAction(refs.statusId)) return;
+      const status = document.getElementById(refs.statusId);
+      const pendingProof = refs.pending;
+      if (!pendingProof) {
+        status.textContent = "请先上传购买截图，等待 OCR 识别完成后再提交。";
+        status.className = "status error";
+        return;
+      }
+      document.getElementById(refs.submitId).disabled = true;
+      status.textContent = "正在提交购买凭证，等待管理员审核...";
+      status.className = "status";
+      try {
+        const data = await api(`/api/products/${product.product_id}/purchase-proof/confirm`, {
+          method: "POST",
+          body: JSON.stringify({
+            order_no: pendingProof.order_no,
+            purchase_amount: pendingProof.purchase_amount,
+            proof_link: pendingProof.proof_link,
+            purchase_platform: product.source || "douyin",
+            referrer_member_no: shareMemberNo || localStorage.getItem(`product-share-${product.product_id}`) || ""
+          })
+        });
+        status.textContent = data.message || "购买凭证已提交，等待管理员审核。";
+        status.className = "status ok";
+        if (refs.pond) refs.pond.removeFiles();
+        else document.getElementById(refs.inputId).value = "";
+        if (context === "survey") {
+          surveyState.purchase_proof_choice = "upload";
+          setSurveyButtonActive("[data-survey-proof-choice]", surveyState.purchase_proof_choice);
+          saveSurveyProgress();
+        }
+        resetPurchaseProofResult(status.textContent, context);
+        status.className = "status ok";
+        await loadMyProductOrders();
+        await loadProductEngagement();
+        await loadTrueShares();
+        if (currentMember) loadProductSurvey();
+        if (context === "survey") {
+          surveyStep(nextSurveyStepFromProgress());
+        } else {
+          setBottomSection("");
+        }
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+        document.getElementById(refs.submitId).disabled = false;
+      }
+    }
+    async function loadMyProductOrders() {
+      const panel = document.getElementById("myProductOrdersPanel");
+      const list = document.getElementById("myProductOrders");
+      const publicList = document.getElementById("publicProductOrders");
+      if (!product) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "";
+      try {
+        const publicData = await api(`/api/products/${product.product_id}/orders`);
+        const publicOrders = publicData.orders || [];
+        publicList.innerHTML = publicOrders.length ? publicOrders.map(order => `
+          <div class="order-card">
+            <strong>${escapeHTML(displayMemberName(order))} 的购买凭证</strong>
+            <div class="meta">订单编号：${escapeHTML(order.order_no_masked || "-")} · ${escapeHTML(commentDateTime(order.created_at))}</div>
+            <div>实付款：¥${escapeHTML(order.purchase_amount || "0.00")} · 审核状态：${escapeHTML(orderStatusLabel(order.status))}</div>
+          </div>
+        `).join("") : `<div class="empty">还没有用户公开提交过这个产品的购买凭证。</div>`;
+      } catch {
+        publicList.innerHTML = `<div class="empty">大家的购买凭证暂时读取失败。</div>`;
+      }
+      if (!currentMember) {
+        hasMyProductPurchaseProof = false;
+        document.getElementById("openPurchaseProofFromOrdersBtn").style.display = "none";
+        list.innerHTML = `<div class="empty">登录后可以查看自己的购买记录并上传购物凭证。</div>`;
+        return;
+      }
+      document.getElementById("openPurchaseProofFromOrdersBtn").style.display = "";
+      try {
+        const data = await api(`/api/products/${product.product_id}/my-orders`);
+        const orders = data.orders || [];
+        const summary = data.summary || {};
+        hasMyProductPurchaseProof = orders.length > 0 || Number(summary.purchase_count || 0) > 0;
+        if (hasMyProductPurchaseProof && surveyState.purchased_current === "yes" && surveyState.purchase_proof_choice !== "upload") {
+          surveyState.purchase_proof_choice = "upload";
+          setSurveyButtonActive("[data-survey-proof-choice]", surveyState.purchase_proof_choice);
+          document.getElementById("surveyPurchaseProofBox").style.display = "none";
+          saveSurveyProgress();
+          const activeStep = document.querySelector(".survey-step.active")?.dataset.step;
+          if (activeStep === "purchase-proof-choice") surveyStep(nextSurveyStepFromProgress(), false);
+        }
+        const summaryHTML = `
+          <div class="order-summary">
+            <div><strong>${escapeHTML(summary.purchase_count || orders.length)}</strong><span>购买次数</span></div>
+            <div><strong>¥${escapeHTML(summary.total_amount || "0.00")}</strong><span>累计实付</span></div>
+            <div><strong>${escapeHTML(summary.certified_count || 0)}</strong><span>已审核通过</span></div>
+            <div><strong>${escapeHTML(summary.total_contribution_points || 0)}</strong><span>预计贡献值</span></div>
+          </div>
+        `;
+        const ordersHTML = orders.length ? orders.map(order => `
+          <div class="order-card">
+            <strong>${escapeHTML(product.title)}</strong>
+            <div class="meta">订单编号：${escapeHTML(order.order_no || "-")}</div>
+            <div>实付款：¥${escapeHTML(order.purchase_amount || "0.00")} · 贡献值：${escapeHTML(order.contribution_points || 0)}</div>
+            <div>审核状态：${escapeHTML(orderStatusLabel(order.status))} · 提交时间：${escapeHTML(dateOnly(order.created_at))}</div>
+            ${order.proof_link ? `<div><a href="${escapeHTML(order.proof_link)}" target="_blank" rel="noreferrer">查看购买凭证</a></div>` : ""}
+          </div>
+        `).join("") : `<div class="empty">还没有上传过这个产品的购买凭证。</div>`;
+        list.innerHTML = summaryHTML + ordersHTML;
+      } catch {
+        hasMyProductPurchaseProof = false;
+        list.innerHTML = `<div class="empty">我的购买记录暂时读取失败。</div>`;
+      }
+    }
+    async function loadProductFeedback() {
+      if (!product) return;
+      try {
+        const data = await api(`/api/products/${product.product_id}/feedback`);
+        const rows = data.feedback || [];
+        productFeedbackRows = rows;
+        renderMyProductFeedbackPreview();
+      } catch {
+        productFeedbackRows = [];
+        renderMyProductFeedbackPreview(true);
+      }
+    }
+    function renderMyProductFeedbackPreview(loadFailed = false) {
+      const list = document.getElementById("myProductFeedbackPreview");
+      const button = document.getElementById("toggleMyFeedbackBtn");
+      if (!currentMember) {
+        button.style.display = "none";
+        list.innerHTML = `<div class="empty">登录后提交的话会显示在这里。</div>`;
+        return;
+      }
+      if (loadFailed) {
+        button.style.display = "none";
+        list.innerHTML = `<div class="empty">我说过的话暂时读取失败。</div>`;
+        return;
+      }
+      const mine = productFeedbackRows
+        .filter(item => String(item.user_id || "") === String(currentMember.id || ""))
+        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+      const visible = mine.slice(-(myFeedbackExpanded ? 30 : 3));
+      button.style.display = mine.length > 3 ? "" : "none";
+      button.textContent = myFeedbackExpanded ? "收起" : "查看更多";
+      list.innerHTML = visible.length ? visible.map(item => `
+        <div class="chat-time">${escapeHTML(chatTimeLabel(item.created_at))}</div>
+        <div class="chat-message mine">
+          <div class="chat-bubble">${escapeHTML(item.content || "")}</div>
+        </div>
+        ${item.reply_content ? `
+          <div class="chat-time">${escapeHTML(chatTimeLabel(item.reply_at || item.created_at))}</div>
+          <div class="chat-message boss">
+            <div class="chat-bubble">${escapeHTML(item.reply_content || "")}</div>
+          </div>
+        ` : ""}
+      `).join("") : "";
+    }
+    async function submitProductFeedback() {
+      if (!product || !requireMemberAction("productFeedbackStatus")) return;
+      const input = document.getElementById("productFeedbackInput");
+      const status = document.getElementById("productFeedbackStatus");
+      const content = input.value.trim();
+      if (!content) {
+        status.textContent = "请先写下你对这个产品的感受或建议。";
+        status.className = "status error";
+        return;
+      }
+      const button = document.getElementById("submitProductFeedbackBtn");
+      button.disabled = true;
+      status.textContent = "正在提交...";
+      status.className = "status";
+      try {
+        await api(`/api/products/${product.product_id}/feedback`, {
+          method: "POST",
+          body: JSON.stringify({ content })
+        });
+        input.value = "";
+        status.textContent = "已发送，你想说的话会展示在下方。";
+        status.className = "status ok";
+        await loadProductFeedback();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      } finally {
+        button.disabled = false;
+      }
+    }
+    function surveyStep(name, animated = true) {
+      const steps = Array.from(document.querySelectorAll(".survey-step"));
+      const current = steps.find(step => step.classList.contains("active"));
+      const next = steps.find(step => step.dataset.step === name);
+      if (!next || current === next) return;
+      if (surveyTransitionTimer) clearTimeout(surveyTransitionTimer);
+      steps.forEach(step => step.classList.remove("leaving"));
+      if (current && animated) {
+        current.classList.add("leaving");
+        surveyTransitionTimer = setTimeout(() => {
+          steps.forEach(step => {
+            step.classList.toggle("active", step === next);
+            step.classList.remove("leaving");
+          });
+          surveyTransitionTimer = null;
+        }, 330);
+        return;
+      }
+      steps.forEach(step => step.classList.toggle("active", step === next));
+    }
+    function setSurveyButtonActive(selector, value) {
+      document.querySelectorAll(selector).forEach(btn => {
+        const attr = Object.keys(btn.dataset).find(key => key.startsWith("survey"));
+        btn.classList.toggle("active", attr && btn.dataset[attr] === value);
+      });
+    }
+    function surveyProgressKey() {
+      if (!product || !currentMember) return "";
+      const memberKey = currentMember.id || currentMember.user_id || currentMember.username || "member";
+      return `kanzhong_survey_progress_${memberKey}_${product.product_id}`;
+    }
+    function collectSurveyProgress() {
+      return {
+        state: { ...surveyState },
+        experience: document.getElementById("surveyExperienceInput").value.trim(),
+        preferred_product: document.getElementById("surveyPreferredInput").value.trim(),
+        competitor_proof: pendingCompetitorProof || null,
+        saved_at: new Date().toISOString()
+      };
+    }
+    function saveSurveyProgress() {
+      const key = surveyProgressKey();
+      if (!key || currentSurvey) return;
+      const progress = collectSurveyProgress();
+      try {
+        localStorage.setItem(key, JSON.stringify(progress));
+      } catch {
+        // Progress saving is a convenience; ignore private-mode quota failures.
+      }
+      if (surveySaveTimer) clearTimeout(surveySaveTimer);
+      surveySaveTimer = setTimeout(() => {
+        api(`/api/products/${product.product_id}/survey-progress`, {
+          method: "POST",
+          body: JSON.stringify({ progress })
+        }).catch(() => {});
+      }, 500);
+    }
+    function clearSurveyProgress() {
+      const key = surveyProgressKey();
+      if (!key) return;
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // Ignore storage cleanup failures.
+      }
+      if (surveySaveTimer) clearTimeout(surveySaveTimer);
+    }
+    function nextSurveyStepFromProgress() {
+      if (!surveyState.liked) return "like";
+      if (surveyState.liked === "like") {
+        if (!surveyState.purchased_current) return "purchased";
+        if (surveyState.purchased_current === "yes" && !hasMyProductPurchaseProof && surveyState.purchase_proof_choice !== "upload") return "purchase-proof-choice";
+        if (!document.getElementById("surveyExperienceInput").value.trim()) return "experience";
+        if (!surveyState.would_watch_live) return "live";
+        return "live";
+      }
+      if (!document.getElementById("surveyPreferredInput").value.trim()) return "preferred";
+      if (!surveyState.competitor_purchased) return "competitor";
+      if (surveyState.competitor_purchased === "yes" && !pendingCompetitorProof) return "competitor";
+      if (!surveyState.would_watch_live) return "live";
+      return "live";
+    }
+    function applySurveyProgress(progress) {
+      document.getElementById("productSurveyPanel").classList.remove("survey-completed");
+      document.getElementById("productSurveyPanel").classList.remove("survey-needs-proof");
+      surveyState = { ...(progress.state || {}) };
+      pendingCompetitorProof = progress.competitor_proof || null;
+      document.getElementById("surveyExperienceInput").value = progress.experience || "";
+      document.getElementById("surveyPreferredInput").value = progress.preferred_product || "";
+      setSurveyButtonActive("[data-survey-like]", surveyState.liked);
+      setSurveyButtonActive("[data-survey-purchased]", surveyState.purchased_current);
+      setSurveyButtonActive("[data-survey-proof-choice]", surveyState.purchase_proof_choice);
+      setSurveyButtonActive("[data-survey-competitor]", surveyState.competitor_purchased);
+      setSurveyButtonActive("[data-survey-live]", surveyState.would_watch_live);
+      document.getElementById("surveyCompetitorUploadBox").style.display = surveyState.competitor_purchased === "yes" ? "block" : "none";
+      document.getElementById("surveyPurchaseProofBox").style.display = surveyState.purchased_current === "yes" && !hasMyProductPurchaseProof && surveyState.purchase_proof_choice !== "upload" ? "block" : "none";
+      surveyStep(nextSurveyStepFromProgress(), false);
+      surveyStatus(surveyState.purchase_proof_choice === "skip" ? "已恢复上次进度：你上次暂不提供购买凭证，可以现在补交，提交后会继续到未完成的问题。" : "已恢复上次未完成的调查进度。", "");
+    }
+    function restoreSurveyProgress() {
+      const key = surveyProgressKey();
+      if (!key || currentSurvey) return;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const progress = JSON.parse(raw);
+        if (!progress || typeof progress !== "object") return;
+        applySurveyProgress(progress);
+      } catch {
+        clearSurveyProgress();
+      }
+    }
+    async function restoreSurveyProgressFromServer() {
+      if (!product || !currentMember || currentSurvey) return false;
+      try {
+        const data = await api(`/api/products/${product.product_id}/survey-progress`);
+        if (!data.progress) return false;
+        applySurveyProgress(data.progress);
+        const key = surveyProgressKey();
+        if (key) localStorage.setItem(key, JSON.stringify(data.progress));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function surveyStatus(message, type = "") {
+      const el = document.getElementById("surveyStatus");
+      el.textContent = message || "";
+      el.className = `status ${type}`.trim();
+    }
+    function surveyCertificateEligible(survey) {
+      return survey && (survey.certificate_eligible === true || Number(survey.certificate_eligible) === 1);
+    }
+    function surveyMissingPurchaseProof(survey) {
+      return survey && survey.liked === "like" && !hasMyProductPurchaseProof && Number(survey.has_purchase_proof || 0) !== 1;
+    }
+    function renderSurveyCompletedWithoutCertificate(survey) {
+      currentSurvey = null;
+      const panel = document.getElementById("productSurveyPanel");
+      panel.classList.add("survey-completed");
+      panel.classList.toggle("survey-needs-proof", surveyMissingPurchaseProof(survey));
+      document.getElementById("surveyCertificateCard").classList.remove("visible");
+      document.getElementById("surveyPurchaseProofBox").style.display = surveyMissingPurchaseProof(survey) ? "block" : "none";
+      clearSurveyProgress();
+      surveyStatus(
+        surveyMissingPurchaseProof(survey)
+          ? "调查反馈已完成，还缺少该商品的购买凭证。请在下方提交购物凭证，补齐后可生成荣誉证书。"
+          : "调查反馈已完成。荣誉证书需要同时满足：已喜欢这个产品，并且已提交该商品的购买凭证。",
+        ""
+      );
+    }
+    function renderSurveyCertificate(survey) {
+      if (!survey) return;
+      if (!surveyCertificateEligible(survey)) {
+        renderSurveyCompletedWithoutCertificate(survey);
+        return;
+      }
+      currentSurvey = survey;
+      document.getElementById("productSurveyPanel").classList.add("survey-completed");
+      document.getElementById("productSurveyPanel").classList.remove("survey-needs-proof");
+      document.getElementById("surveyPurchaseProofBox").style.display = "none";
+      const category = survey.product_category || survey.category || product?.category || "未分类";
+      const brand = survey.brand_name || product?.brand_name || "未知品牌";
+      const createdAt = survey.updated_at || survey.created_at || new Date().toISOString();
+      document.getElementById("certificateUserName").textContent = displayMemberName(currentMember);
+      document.getElementById("certificateCategory").textContent = `${category} · ${brand}`;
+      document.getElementById("certificateYearBrand").textContent = "2026年度品质生活";
+      document.getElementById("certificateHonorTitle").textContent = "荣誉体验官";
+      document.getElementById("certificateVersion").textContent = survey.survey_version || 1;
+      document.getElementById("certificateTime").textContent = commentDateTime(createdAt);
+      document.getElementById("certificateNo").textContent = survey.certificate_no || "-";
+      document.getElementById("surveyCertificateCard").classList.add("visible");
+      clearSurveyProgress();
+      surveyStatus("调查反馈已完成，证书已生成。", "ok");
+    }
+    async function loadProductSurvey() {
+      const panel = document.getElementById("productSurveyPanel");
+      if (!currentMember || !product) {
+        panel.classList.remove("survey-completed");
+        panel.classList.remove("survey-needs-proof");
+        panel.classList.remove("survey-loading");
+        return;
+      }
+      try {
+        const data = await api(`/api/products/${product.product_id}/survey`);
+        if (data.survey && Number(data.survey.survey_version || 1) >= PRODUCT_SURVEY_VERSION) {
+          if (surveyCertificateEligible(data.survey)) renderSurveyCertificate(data.survey);
+          else renderSurveyCompletedWithoutCertificate(data.survey);
+        } else {
+          panel.classList.remove("survey-completed");
+          panel.classList.remove("survey-needs-proof");
+          currentSurvey = null;
+          document.getElementById("surveyCertificateCard").classList.remove("visible");
+          if (data.survey) surveyStatus(`调查问题已更新到第 ${PRODUCT_SURVEY_VERSION} 版，请继续完成新版问题，完成后证书会更新。`, "");
+          const restored = await restoreSurveyProgressFromServer();
+          if (!restored) restoreSurveyProgress();
+        }
+      } catch {
+        panel.classList.remove("survey-completed");
+        panel.classList.remove("survey-needs-proof");
+        const restored = await restoreSurveyProgressFromServer();
+        if (!restored) restoreSurveyProgress();
+        // Survey is optional; keep the detail page usable if it fails.
+      } finally {
+        panel.classList.remove("survey-loading");
+      }
+    }
+    async function uploadCompetitorProof() {
+      if (!product || !requireMemberAction("surveyStatus")) return;
+      const input = document.getElementById("surveyCompetitorProofInput");
+      const file = input.files?.[0];
+      const status = document.getElementById("surveyCompetitorProofStatus");
+      if (!file) {
+        status.textContent = "请先选择其他同类产品的购物凭证截图。";
+        status.className = "status error";
+        return;
+      }
+      document.getElementById("surveyCompetitorUploadBtn").disabled = true;
+      try {
+        const prepared = await prepareCompressedUploadFile(file, status, "竞品凭证截图");
+        const form = new FormData();
+        form.append("proof", prepared.file, prepared.filename || file.name || "competitor-proof.jpg");
+        status.textContent = `${status.textContent} 正在识别竞争品牌购物凭证...`;
+        const data = await api(`/api/products/${product.product_id}/survey/competitor-proof`, { method: "POST", body: form });
+        pendingCompetitorProof = data;
+        const detail = [
+          data.order_no ? `订单编号：${data.order_no}` : "未识别到订单编号，也可以继续提交调查",
+          data.purchase_amount ? `金额：¥${data.purchase_amount}` : ""
+        ].filter(Boolean).join("；");
+        status.textContent = `${data.message || "已上传。"}${detail ? " " + detail : ""}`;
+        status.className = "status ok";
+        saveSurveyProgress();
+        surveyStep("live");
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      } finally {
+        document.getElementById("surveyCompetitorUploadBtn").disabled = false;
+      }
+    }
+    async function submitProductSurvey() {
+      if (!product || !requireMemberAction("surveyStatus")) return;
+      const payload = {
+        survey_version: PRODUCT_SURVEY_VERSION,
+        liked: surveyState.liked,
+        purchased_current: surveyState.purchased_current,
+        experience: document.getElementById("surveyExperienceInput").value.trim(),
+        preferred_product: document.getElementById("surveyPreferredInput").value.trim(),
+        competitor_purchased: surveyState.competitor_purchased,
+        competitor_proof_link: pendingCompetitorProof?.proof_link || "",
+        competitor_order_no: pendingCompetitorProof?.order_no || "",
+        competitor_purchase_amount: pendingCompetitorProof?.purchase_amount || "",
+        would_watch_live: surveyState.would_watch_live
+      };
+      surveyStatus("正在提交调查反馈...");
+      try {
+        const data = await api(`/api/products/${product.product_id}/survey`, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        renderSurveyCertificate(data.survey);
+        document.getElementById(surveyCertificateEligible(data.survey) ? "surveyCertificateCard" : "productSurveyPanel")
+          .scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (error) {
+        surveyStatus(error.message, "error");
+      }
+    }
+    function loadCanvasImage(src) {
+      return new Promise(resolve => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+    function safeFileName(value) {
+      return String(value || "certificate").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
+    }
+    function downloadCanvasPng(canvas, fileName) {
+      canvas.toBlob(blob => {
+        if (!blob) {
+          const fallback = document.createElement("a");
+          fallback.download = safeFileName(fileName);
+          fallback.href = canvas.toDataURL("image/png");
+          fallback.style.display = "none";
+          document.body.appendChild(fallback);
+          fallback.click();
+          setTimeout(() => fallback.remove(), 1000);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = safeFileName(fileName);
+        link.href = url;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+          link.remove();
+        }, 30000);
+      }, "image/png");
+    }
+    async function downloadSurveyCertificate() {
+      if (!currentSurvey) {
+        surveyStatus("请先完成调查反馈，再下载证书。", "error");
+        return;
+      }
+      const category = currentSurvey.product_category || currentSurvey.category || product?.category || "未分类";
+      const brand = currentSurvey.brand_name || product?.brand_name || "未知品牌";
+      const userName = displayMemberName(currentMember);
+      const dateText = commentDateTime(currentSurvey.updated_at || currentSurvey.created_at || new Date().toISOString());
+      const certNo = currentSurvey.certificate_no || "";
+      const version = currentSurvey.survey_version || 1;
+      const xiaofengImage = await loadCanvasImage("/assets/xiaofeng.png");
+      const crownImage = await loadCanvasImage("/assets/certificate-crown.png");
+      const canvas = document.createElement("canvas");
+      canvas.width = 1536;
+      canvas.height = 1010;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const gold = "#bda66d";
+      const navy = "#061329";
+      const muted = "#67615a";
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "#f7f2ea");
+      bg.addColorStop(.45, "#fffdf9");
+      bg.addColorStop(1, "#eee8df");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,.72)";
+      ctx.fillRect(26, 30, w - 52, h - 60);
+
+      function line(x1, y1, x2, y2, color = gold, width = 2) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      function drawCorner(x, y, sx, sy) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sx, sy);
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 34);
+        ctx.quadraticCurveTo(34, 34, 34, 0);
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(10, 34);
+        ctx.quadraticCurveTo(34, 34, 34, 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 64, w - 116, h - 128);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(68, 74, w - 136, h - 148);
+      drawCorner(58, 64, 1, 1);
+      drawCorner(w - 58, 64, -1, 1);
+      drawCorner(58, h - 64, 1, -1);
+      drawCorner(w - 58, h - 64, -1, -1);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(189,166,109,.20)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 26; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, h - 265 + i * 7);
+        ctx.bezierCurveTo(330, h - 210 - i * 2, 470, h - 45 + i, 760, h - 105 + i * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(w, h - 430 + i * 6);
+        ctx.bezierCurveTo(w - 260, h - 390 + i * 3, w - 380, h - 190, 760, h - 110 + i);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      function drawTopLaurelCrown(cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const crownGold = "rgba(190,166,105,.78)";
+        ctx.fillStyle = crownGold;
+        ctx.strokeStyle = crownGold;
+        function leaf(x, y, angle, scale = 1) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 4.6, 13.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-82, 48);
+        ctx.bezierCurveTo(-118, 20, -112, -28, -70, -50);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(82, 48);
+        ctx.bezierCurveTo(118, 20, 112, -28, 70, -50);
+        ctx.stroke();
+        [
+          [-69, -45, -0.70], [-86, -35, -0.55], [-98, -22, -0.37], [-104, -7, -0.16],
+          [-104, 9, 0.06], [-99, 25, 0.28], [-89, 39, 0.50], [-76, 50, 0.72]
+        ].forEach(([x, y, a], i) => leaf(x, y, a, i < 2 ? .74 : .8));
+        [
+          [69, -45, 0.70], [86, -35, 0.55], [98, -22, 0.37], [104, -7, 0.16],
+          [104, 9, -0.06], [99, 25, -0.28], [89, 39, -0.50], [76, 50, -0.72]
+        ].forEach(([x, y, a], i) => leaf(x, y, a, i < 2 ? .74 : .8));
+
+        ctx.fillStyle = "rgba(189,166,109,.64)";
+        ctx.strokeStyle = "rgba(189,166,109,.9)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-44, 25);
+        ctx.lineTo(-35, -4);
+        ctx.lineTo(-17, 13);
+        ctx.lineTo(0, -28);
+        ctx.lineTo(17, 13);
+        ctx.lineTo(35, -4);
+        ctx.lineTo(44, 25);
+        ctx.quadraticCurveTo(0, 34, -44, 25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-38, 27);
+        ctx.quadraticCurveTo(0, 34, 38, 27);
+        ctx.stroke();
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-33, 39);
+        ctx.lineTo(33, 39);
+        ctx.stroke();
+        [[-35, -6], [-17, 11], [0, -31], [17, 11], [35, -6]].forEach(([x, y]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawXiaofengPortrait(img) {
+        if (!img) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(w - 575, 235, 505, 680);
+        ctx.clip();
+        ctx.globalAlpha = 0.24;
+        const drawH = 650;
+        const drawW = drawH * (img.width / img.height);
+        ctx.drawImage(img, w - 545, 265, drawW, drawH);
+        ctx.globalAlpha = 1;
+        const fade = ctx.createLinearGradient(w - 575, 0, w - 260, 0);
+        fade.addColorStop(0, "rgba(255,253,249,.96)");
+        fade.addColorStop(.55, "rgba(255,253,249,.50)");
+        fade.addColorStop(1, "rgba(255,253,249,0)");
+        ctx.fillStyle = fade;
+        ctx.fillRect(w - 575, 235, 340, 680);
+        ctx.restore();
+      }
+      function drawCrownImage(img) {
+        if (!img) {
+          drawTopLaurelCrown(w / 2, 162);
+          return;
+        }
+        const drawW = 260;
+        const drawH = drawW * (img.height / img.width);
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(img, (w - drawW) / 2, 92, drawW, drawH);
+        ctx.restore();
+      }
+      ctx.textAlign = "center";
+      drawXiaofengPortrait(xiaofengImage);
+      drawCrownImage(crownImage);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 88px SimSun, STSong, Microsoft YaHei, serif";
+      ctx.fillText("荣 誉 证 书", w / 2, 300);
+      ctx.fillStyle = "#9d8d5c";
+      ctx.font = "22px Georgia, serif";
+      ctx.letterSpacing = "12px";
+      ctx.fillText("CERTIFICATE OF HONOR", w / 2, 350);
+      ctx.letterSpacing = "0px";
+      line(w / 2 - 160, 382, w / 2 - 26, 382, "rgba(189,166,109,.55)", 1);
+      line(w / 2 + 26, 382, w / 2 + 160, 382, "rgba(189,166,109,.55)", 1);
+      ctx.fillStyle = gold;
+      ctx.font = "22px Georgia, serif";
+      ctx.fillText("◇", w / 2, 390);
+
+      ctx.fillStyle = "#252525";
+      ctx.font = "24px Microsoft YaHei, Arial";
+      ctx.fillText("小凤一家授予", w / 2, 455);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 66px Georgia, 'Times New Roman', serif";
+      ctx.fillText(userName, w / 2, 535);
+      ctx.fillStyle = "#8d7a3f";
+      ctx.font = "bold 34px Microsoft YaHei, Arial";
+      ctx.fillText("2026年度品质生活", w / 2, 610);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 50px SimSun, STSong, Microsoft YaHei, serif";
+      ctx.fillText("荣誉体验官", w / 2, 675);
+      ctx.fillStyle = "#56514d";
+      ctx.font = "24px Microsoft YaHei, Arial";
+      ctx.fillText("你的反馈是我们最大的鼓励，从此我们都是一家人。", w / 2, 725);
+      line(w / 2 - 210, 755, w / 2 - 25, 755, "rgba(189,166,109,.35)", 1);
+      line(w / 2 + 25, 755, w / 2 + 210, 755, "rgba(189,166,109,.35)", 1);
+      ctx.fillStyle = gold;
+      ctx.fillText("◇", w / 2, 763);
+      ctx.fillStyle = navy;
+      ctx.font = "bold 28px Microsoft YaHei, Arial";
+      ctx.fillText(`产品分类： ${category} · ${brand}`, w / 2, 805);
+      ctx.font = "22px Microsoft YaHei, Arial";
+      ctx.fillStyle = muted;
+      ctx.fillText(`时间： ${dateText}`, w / 2, 888);
+      ctx.fillText(`证书编号： ${certNo}（可查询核对）`, w / 2, 930);
+
+      ctx.font = "22px Microsoft YaHei, Arial";
+      ctx.fillStyle = muted;
+      ctx.textAlign = "right";
+      ctx.fillText(`第 ${version} 版`, w - 100, h - 92);
+      downloadCanvasPng(canvas, `荣誉证书-${category}-${brand}-${certNo || Date.now()}.png`);
+    }
+    function resetCommentOcrPreview() {
+      pendingCommentScreenshotUploadId = null;
+      pendingCommentOcrComments = [];
+      document.getElementById("commentOcrPreview").classList.remove("visible");
+      document.getElementById("commentOcrPreviewList").innerHTML = "";
+      document.getElementById("commentOcrPreviewCount").textContent = "0 条";
+    }
+    function renderCommentOcrPreview(uploadId, comments = []) {
+      pendingCommentScreenshotUploadId = uploadId || null;
+      pendingCommentOcrComments = Array.isArray(comments) ? comments : [];
+      const panel = document.getElementById("commentOcrPreview");
+      const list = document.getElementById("commentOcrPreviewList");
+      document.getElementById("commentOcrPreviewCount").textContent = `${pendingCommentOcrComments.length} 条`;
+      if (!pendingCommentOcrComments.length) {
+        panel.classList.remove("visible");
+        list.innerHTML = "";
+        return;
+      }
+      list.innerHTML = pendingCommentOcrComments.map((comment, index) => `
+        <div class="ocr-preview-item">
+          <div><b>${escapeHTML(comment.rank_score || "-")} 星</b> · ${escapeHTML(comment.user_name || "截图自动识别")}</div>
+          <div>${escapeHTML(comment.content || "")}</div>
+        </div>
+      `).join("");
+      panel.classList.add("visible");
+    }
+    async function confirmCommentOcr() {
+      const status = document.getElementById("commentScreenshotStatus");
+      if (!product || !pendingCommentScreenshotUploadId || !pendingCommentOcrComments.length) {
+        status.textContent = "没有可确认录入的识别结果，请先上传评论截图。";
+        status.className = "status error";
+        return;
+      }
+      const btn = document.getElementById("confirmCommentOcrBtn");
+      btn.disabled = true;
+      status.textContent = "正在确认录入评论...";
+      status.className = "status";
+      try {
+        const data = await api(`/api/products/${product.product_id}/comment-screenshots/${pendingCommentScreenshotUploadId}/confirm`, {
+          method: "POST",
+          body: "{}"
+        });
+        status.textContent = data.message || "评论已确认录入。";
+        status.className = "status ok";
+        resetCommentOcrPreview();
+        if (commentScreenshotPond) {
+          commentScreenshotPond.removeFiles();
+        } else {
+          document.getElementById("commentScreenshotInput").value = "";
+        }
+        updateCommentScreenshotClearButton(false);
+        await loadDetailComments(product.product_id);
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    async function submitCommentScreenshot() {
+      if (!product || !requireMemberAction("commentScreenshotStatus")) return;
+      const fileInput = document.getElementById("commentScreenshotInput");
+      const status = document.getElementById("commentScreenshotStatus");
+      const selectedFile = commentScreenshotPond?.getFiles?.()[0]?.file || fileInput.files?.[0];
+      if (!selectedFile) {
+        status.textContent = "请先选择一张评论截图。";
+        status.className = "status error";
+        return;
+      }
+      document.getElementById("submitCommentScreenshotBtn").disabled = true;
+      try {
+        const prepared = await prepareCompressedUploadFile(selectedFile, status, "评论截图");
+        const form = new FormData();
+        form.append("screenshot", prepared.file, prepared.filename || selectedFile.name || "comment-screenshot.jpg");
+        form.append("note", "");
+        const data = await api(`/api/products/${product.product_id}/comment-screenshots`, { method: "POST", body: form });
+        renderCommentOcrPreview(data.upload_id, data.comments || []);
+        status.textContent = data.message || "识别完成，请确认后再录入评论。";
+        status.className = (data.comments || []).length ? "status ok" : "status error";
+        if (data.comments?.length) {
+          document.getElementById("commentOcrPreview").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      } finally {
+        document.getElementById("submitCommentScreenshotBtn").disabled = false;
+      }
+    }
+    function updateCommentScreenshotClearButton(forceVisible) {
+      const clearBtn = document.getElementById("clearCommentScreenshotBtn");
+      const hasFile = typeof forceVisible === "boolean"
+        ? forceVisible
+        : !!(commentScreenshotPond?.getFiles?.().length || document.getElementById("commentScreenshotInput").files?.length);
+      clearBtn.style.display = hasFile ? "inline-flex" : "none";
+    }
+    function initCommentScreenshotUploader() {
+      const input = document.getElementById("commentScreenshotInput");
+      const status = document.getElementById("commentScreenshotStatus");
+      if (!window.FilePond) {
+        status.textContent = "上传组件加载失败，仍可点击选择图片后提交。";
+        input.addEventListener("change", () => {
+          resetCommentOcrPreview();
+          updateCommentScreenshotClearButton();
+        });
+        return;
+      }
+      if (window.FilePondPluginImagePreview) {
+        FilePond.registerPlugin(FilePondPluginImagePreview);
+      }
+      commentScreenshotPond = FilePond.create(input, {
+        allowMultiple: false,
+        credits: false,
+        instantUpload: false,
+        storeAsFile: true,
+        acceptedFileTypes: ["image/png", "image/jpeg", "image/webp"],
+        maxFiles: 1,
+        labelIdle: "拖拽评论截图到这里，或 <span class='filepond--label-action'>点击选择图片</span>",
+        labelFileTypeNotAllowed: "只能上传 JPG、PNG 或 WebP 图片",
+        fileValidateTypeLabelExpectedTypes: "支持 JPG、PNG、WebP",
+        labelMaxFileSizeExceeded: "图片太大",
+        labelTapToCancel: "点按取消",
+        labelTapToRetry: "点按重试",
+        labelTapToUndo: "点按撤回",
+        labelButtonRemoveItem: "移除",
+        imagePreviewHeight: 180
+      });
+      commentScreenshotPond.on("addfile", (error) => {
+        resetCommentOcrPreview();
+        if (error) {
+          status.textContent = "图片读取失败，请换一张截图。";
+          status.className = "status error";
+          return;
+        }
+        status.textContent = "截图已选择，确认预览无误后点击提交截图。";
+        status.className = "status ok";
+        updateCommentScreenshotClearButton(true);
+      });
+      commentScreenshotPond.on("removefile", () => {
+        resetCommentOcrPreview();
+        status.textContent = "先选择截图，确认预览无误后再提交。";
+        status.className = "status";
+        updateCommentScreenshotClearButton(false);
+      });
+    }
+    function initPurchaseProofUploader(context = "order") {
+      const refs = purchaseProofRefs(context);
+      const input = document.getElementById(refs.inputId);
+      const status = document.getElementById(refs.statusId);
+      if (!input || !status) return;
+      if (!window.FilePond) {
+        input.addEventListener("change", () => {
+          if (input.files?.length) analyzePurchaseProof(input.files[0], context);
+          else resetPurchaseProofResult(undefined, context);
+        });
+        return;
+      }
+      if (window.FilePondPluginImagePreview) {
+        FilePond.registerPlugin(FilePondPluginImagePreview);
+      }
+      refs.pond = FilePond.create(input, {
+        allowMultiple: false,
+        credits: false,
+        instantUpload: false,
+        storeAsFile: true,
+        acceptedFileTypes: ["image/png", "image/jpeg", "image/webp"],
+        maxFiles: 1,
+        labelIdle: "拖拽购买凭证截图到这里，或 <span class='filepond--label-action'>点击选择图片</span>",
+        labelFileTypeNotAllowed: "只能上传 JPG、PNG 或 WebP 图片",
+        fileValidateTypeLabelExpectedTypes: "支持 JPG、PNG、WebP",
+        labelMaxFileSizeExceeded: "图片太大",
+        labelTapToCancel: "点按取消",
+        labelTapToRetry: "点按重试",
+        labelTapToUndo: "点按撤回",
+        labelButtonRemoveItem: "移除",
+        imagePreviewHeight: 160
+      });
+      refs.pond.on("addfile", (error) => {
+        if (error) {
+          status.textContent = "图片读取失败，请换一张带订单编号的购买截图。";
+          status.className = "status error";
+          return;
+        }
+        const selectedFile = refs.pond.getFiles?.()[0]?.file;
+        analyzePurchaseProof(selectedFile, context);
+      });
+      refs.pond.on("removefile", () => {
+        resetPurchaseProofResult(undefined, context);
+      });
+    }
+    function filteredDetailComments() {
+      const q = document.getElementById("detailReviewSearch").value.trim().toLowerCase();
+      return detailComments.filter(c => {
+        if (q) {
+          const haystack = [c.content, c.sku, c.user_name, c.comment_time, c.price].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+    async function loadDetailComments() {
+      document.getElementById("detailReviewStatus").textContent = "正在读取评价...";
+      try {
+        const data = await api(`/api/products/${product.product_id}/comments`);
+        detailComments = data.comments || [];
+      } catch {
+        detailComments = [];
+      }
+      renderDetailComments();
+    }
+    function renderDetailComments() {
+      const total = detailComments.length;
+      const textCount = detailComments.filter(c => String(c.content || "").trim()).length;
+      const lowCount = detailComments.filter(c => {
+        const n = Number(c.rank_score) || 0;
+        return n > 0 && n <= 3;
+      }).length;
+      const riskCount = detailComments.filter(isRiskReview).length;
+      const metrics = [
+        ["评价样本", total],
+        ["有文字", textCount],
+      ];
+      if (currentMember && currentMember.role === "admin") {
+        metrics.push(["3星及以下", lowCount], ["风险提及", riskCount]);
+      }
+      document.getElementById("detailMetrics").innerHTML = metrics.map(([label, value]) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join("");
+
+      const rows = filteredDetailComments();
+      const admin = currentMember && currentMember.role === "admin";
+      document.getElementById("detailReviewHead").innerHTML = admin
+        ? `<tr><th>时间</th><th>评分</th><th>评价</th><th>SKU</th><th>价格</th><th>用户</th><th>审核</th></tr>`
+        : `<tr><th>时间</th><th>评分</th><th>评价</th><th>SKU</th><th>价格</th><th>用户</th></tr>`;
+      document.getElementById("detailReviewStatus").textContent = total ? `当前显示 ${rows.length} 条，评价样本 ${total} 条` : "暂无评价数据";
+      document.getElementById("detailReviewBody").innerHTML = rows.slice(0, 500).map(c => {
+        const score = Number(c.rank_score) || 0;
+        const cls = score > 0 && score <= 3 ? "low" : "";
+        const reviewStatus = c.review_status || "approved";
+        const reviewCell = admin ? `<td>
+          <span class="rank-badge ${reviewStatus === "pending" ? "pending" : ""}">${escapeHTML(commentReviewStatusLabel(reviewStatus))}</span>
+          ${reviewStatus === "pending" ? `<div class="review-action-row">
+            <button class="primary" type="button" data-comment-review="${escapeHTML(c.comment_id)}" data-review-status="approved">通过</button>
+            <button class="secondary" type="button" data-comment-review="${escapeHTML(c.comment_id)}" data-review-status="rejected">拒绝</button>
+          </div>` : ""}
+        </td>` : "";
+        return `<tr>
+          <td>${escapeHTML(commentDateTime(c.comment_time))}</td>
+          <td><span class="rank-badge ${cls}">${escapeHTML(c.rank_score || "-")}星</span></td>
+          <td class="comment-text">${escapeHTML(c.content || "")}</td>
+          <td>${escapeHTML(c.sku || "-")}</td>
+          <td>${c.price ? `¥${escapeHTML(c.price)}` : "-"}</td>
+          <td>${commentUserHTML(c)}</td>
+          ${reviewCell}
+        </tr>`;
+      }).join("");
+      document.querySelectorAll("[data-comment-review]").forEach(btn => {
+        btn.addEventListener("click", () => reviewComment(btn.dataset.commentReview, btn.dataset.reviewStatus));
+      });
+    }
+    async function reviewComment(commentId, status) {
+      if (!commentId || !status) return;
+      try {
+        await api(`/api/admin/comments/${commentId}/review`, {
+          method: "POST",
+          body: JSON.stringify({ status })
+        });
+        await loadDetailComments(product.product_id);
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+    async function loadJustOneImportProgress() {
+      const status = document.getElementById("justOneImportStatus");
+      if (!currentMember || currentMember.role !== "admin") return;
+      try {
+        const data = await api(`/api/admin/products/${product.product_id}/comments/import-progress`);
+        justOneImportProgress = data.progress || null;
+        if (justOneImportProgress) {
+          status.textContent = `评论导入进度：下次从第 ${justOneImportProgress.next_page} 页开始；累计调用 ${justOneImportProgress.total_api_calls} 次，新增 ${justOneImportProgress.total_inserted} 条，重复/空 ${justOneImportProgress.total_duplicates} 条。`;
+          status.className = "status";
+        }
+      } catch (error) {
+        status.textContent = `评论导入进度读取失败：${error.message}`;
+        status.className = "status error";
+      }
+    }
+    async function importJustOneComments() {
+      const status = document.getElementById("justOneImportStatus");
+      if (!currentMember || currentMember.role !== "admin") {
+        status.textContent = "只有管理员可以一键录入评论。";
+        status.className = "status error";
+        return;
+      }
+      if (!justOneImportProgress) await loadJustOneImportProgress();
+      const nextPage = justOneImportProgress?.next_page || 1;
+      pendingJustOneProductId = product.product_id;
+      status.textContent = "等待确认是否立即录入。";
+      document.getElementById("justOneConfirmText").textContent =
+        `是否立即录入？本次默认扫描100条评论，将从第 ${nextPage} 页开始继续录入，接口可能产生费用0.5元。确认后才会开始调用。`;
+      document.getElementById("justOneConfirmModal").classList.add("visible");
+    }
+    async function runJustOneCommentsImport() {
+      const status = document.getElementById("justOneImportStatus");
+      const importBtn = document.getElementById("importJustOneCommentsBtn");
+      importBtn.disabled = true;
+      importBtn.textContent = "录入中...";
+      status.textContent = "正在自动录入评论，默认扫描100条，预计需要10-30秒，请勿重复点击。";
+      status.className = "status";
+      try {
+        const data = await api(`/api/admin/products/${pendingJustOneProductId || product.product_id}/comments/import-justoneapi`, {
+          method: "POST",
+          body: JSON.stringify({ limit: 100 })
+        });
+        justOneImportProgress = data.progress || justOneImportProgress;
+        status.textContent = `导入完成：从第 ${data.start_page} 页开始，扫描 ${data.scanned} 条，新增 ${data.inserted} 条，重复/空 ${data.duplicates} 条，接口调用 ${data.api_calls} 次；下次从第 ${data.next_page} 页开始，贡献 +${data.points}`;
+        status.className = "status ok";
+        pendingJustOneProductId = null;
+        await loadDetailComments();
+        await loadJustOneImportProgress();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+        pendingJustOneProductId = null;
+      } finally {
+        importBtn.disabled = false;
+        importBtn.textContent = "继续录入100条评论";
+      }
+    }
+    function closeJustOneConfirm() {
+      document.getElementById("justOneConfirmModal").classList.remove("visible");
+    }
+    async function init() {
+      try {
+        initCommentScreenshotUploader();
+        initPurchaseProofUploader();
+        initPurchaseProofUploader("survey");
+        await loadMember();
+        await loadProduct();
+        if (params.get("openProof") === "1") {
+          setTimeout(() => togglePurchaseProofBox(true), 120);
+        }
+      } catch (error) {
+        document.getElementById("detailTitle").textContent = error.message;
+        document.getElementById("detailReviewStatus").textContent = error.message;
+        document.getElementById("detailReviewStatus").className = "status error";
+      }
+    }
+
+    document.getElementById("bottomShareBtn").addEventListener("click", () => copyProductShareLink("productShareStatus", true));
+    document.getElementById("detailImage").addEventListener("click", openProductUrl);
+    document.getElementById("detailTitle").addEventListener("click", openProductUrl);
+    document.getElementById("backPageBtn").addEventListener("click", () => {
+      window.location.href = "/products.html";
+    });
+    document.getElementById("deleteProductBtn").addEventListener("click", deleteCurrentProduct);
+    document.getElementById("recommendMenuBtn").addEventListener("click", () => toggleRecommendPopover());
+    document.getElementById("saveRecommendBtn").addEventListener("click", saveProductRecommendation);
+    document.addEventListener("click", event => {
+      const wrap = document.getElementById("adminRecommendActions");
+      if (wrap && !wrap.contains(event.target)) toggleRecommendPopover(false);
+    });
+    document.getElementById("submitTrueShareBtn")?.addEventListener("click", submitTrueShare);
+    document.getElementById("openTrueSharePageBtn").addEventListener("click", openCreatorSharePage);
+    document.getElementById("bottomProofBtn").addEventListener("click", () => togglePurchaseProofBox());
+    document.getElementById("bottomReviewBtn").addEventListener("click", openCreatorSharePage);
+    document.getElementById("openPurchaseProofFromOrdersBtn").addEventListener("click", () => togglePurchaseProofBox());
+    document.getElementById("copyProductShareBtn").addEventListener("click", () => copyProductShareLink("productShareStatus"));
+    document.getElementById("submitPurchaseProofBtn").addEventListener("click", () => submitPurchaseProof("order"));
+    document.getElementById("submitSurveyPurchaseProofBtn").addEventListener("click", () => submitPurchaseProof("survey"));
+    document.getElementById("submitCommentScreenshotBtn").addEventListener("click", submitCommentScreenshot);
+    document.getElementById("submitProductFeedbackBtn").addEventListener("click", submitProductFeedback);
+    document.getElementById("toggleMyFeedbackBtn").addEventListener("click", () => {
+      myFeedbackExpanded = !myFeedbackExpanded;
+      renderMyProductFeedbackPreview();
+    });
+    document.querySelectorAll("[data-public-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchPublicTab(btn.dataset.publicTab));
+    });
+    document.getElementById("clearCommentScreenshotBtn").addEventListener("click", () => {
+      if (commentScreenshotPond) commentScreenshotPond.removeFiles();
+      document.getElementById("commentScreenshotInput").value = "";
+      resetCommentOcrPreview();
+      updateCommentScreenshotClearButton(false);
+      document.getElementById("commentScreenshotStatus").textContent = "先选择截图，确认预览无误后再提交。";
+      document.getElementById("commentScreenshotStatus").className = "status";
+    });
+    document.getElementById("cancelCommentOcrBtn").addEventListener("click", () => {
+      resetCommentOcrPreview();
+      if (commentScreenshotPond) commentScreenshotPond.removeFiles();
+      document.getElementById("commentScreenshotInput").value = "";
+      updateCommentScreenshotClearButton(false);
+      document.getElementById("commentScreenshotStatus").textContent = "请重新选择评论截图。";
+      document.getElementById("commentScreenshotStatus").className = "status";
+    });
+    document.getElementById("confirmCommentOcrBtn").addEventListener("click", confirmCommentOcr);
+    document.getElementById("detailReviewSearch").addEventListener("input", renderDetailComments);
+    document.getElementById("importJustOneCommentsBtn").addEventListener("click", importJustOneComments);
+    document.getElementById("confirmJustOneImportBtn").addEventListener("click", () => {
+      closeJustOneConfirm();
+      runJustOneCommentsImport();
+    });
+    document.getElementById("cancelJustOneImportBtn").addEventListener("click", closeJustOneConfirm);
+    document.getElementById("closeJustOneConfirmBtn").addEventListener("click", closeJustOneConfirm);
+    document.getElementById("justOneConfirmModal").addEventListener("click", event => {
+      if (event.target.id === "justOneConfirmModal") closeJustOneConfirm();
+    });
+    document.getElementById("closeMemberLoginPromptBtn").addEventListener("click", closeMemberLoginPrompt);
+    document.getElementById("cancelMemberLoginPromptBtn").addEventListener("click", closeMemberLoginPrompt);
+    document.getElementById("goMemberLoginBtn").addEventListener("click", goMemberLogin);
+    document.getElementById("memberLoginPromptModal").addEventListener("click", event => {
+      if (event.target.id === "memberLoginPromptModal") closeMemberLoginPrompt();
+    });
+    document.querySelectorAll("[data-survey-like]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!requireMemberAction("surveyStatus")) return;
+        surveyState.liked = btn.dataset.surveyLike;
+        setSurveyButtonActive("[data-survey-like]", surveyState.liked);
+        saveSurveyProgress();
+        if (surveyState.liked === "like") surveyStep("purchased");
+        else surveyStep("preferred");
+      });
+    });
+    document.querySelectorAll("[data-survey-purchased]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!requireMemberAction("surveyStatus")) return;
+        surveyState.purchased_current = btn.dataset.surveyPurchased;
+        setSurveyButtonActive("[data-survey-purchased]", surveyState.purchased_current);
+        if (surveyState.purchased_current !== "yes") surveyState.purchase_proof_choice = "";
+        saveSurveyProgress();
+        if (surveyState.purchased_current === "yes") {
+          if (hasMyProductPurchaseProof) {
+            surveyState.purchase_proof_choice = "upload";
+            setSurveyButtonActive("[data-survey-proof-choice]", surveyState.purchase_proof_choice);
+            document.getElementById("surveyPurchaseProofBox").style.display = "none";
+            saveSurveyProgress();
+            surveyStatus("已检测到你上传过这个产品的购买凭证，这一题已自动完成。", "ok");
+            surveyStep("experience");
+            return;
+          }
+          document.getElementById("surveyPurchaseProofBox").style.display = "block";
+          surveyStatus("可以直接上传购买凭证，也可以暂不提供后继续完成调查。", "");
+          surveyStep("purchase-proof-choice");
+          setTimeout(() => document.getElementById("surveyPurchaseProofBox").scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+          return;
+        }
+        document.getElementById("surveyPurchaseProofBox").style.display = "none";
+        surveyStep("experience");
+      });
+    });
+    document.querySelectorAll("[data-survey-proof-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!requireMemberAction("surveyStatus")) return;
+        surveyState.purchase_proof_choice = btn.dataset.surveyProofChoice;
+        setSurveyButtonActive("[data-survey-proof-choice]", surveyState.purchase_proof_choice);
+        saveSurveyProgress();
+        document.getElementById("surveyPurchaseProofBox").style.display = "none";
+        surveyStatus("");
+        surveyStep("experience");
+      });
+    });
+    document.getElementById("surveyExperienceNextBtn").addEventListener("click", () => {
+      if (!requireMemberAction("surveyStatus")) return;
+      const value = document.getElementById("surveyExperienceInput").value.trim();
+      if (!value) {
+        surveyStatus("请先分享一下你的真实感受。", "error");
+        return;
+      }
+      surveyStatus("");
+      saveSurveyProgress();
+      surveyStep("live");
+    });
+    document.getElementById("surveyExperienceInput").addEventListener("input", saveSurveyProgress);
+    document.getElementById("surveyPreferredNextBtn").addEventListener("click", () => {
+      if (!requireMemberAction("surveyStatus")) return;
+      const value = document.getElementById("surveyPreferredInput").value.trim();
+      if (!value) {
+        surveyStatus("请填写你喜欢的同类型产品。", "error");
+        return;
+      }
+      surveyStatus("");
+      saveSurveyProgress();
+      surveyStep("competitor");
+    });
+    document.getElementById("surveyPreferredInput").addEventListener("input", saveSurveyProgress);
+    document.querySelectorAll("[data-survey-competitor]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!requireMemberAction("surveyStatus")) return;
+        surveyState.competitor_purchased = btn.dataset.surveyCompetitor;
+        setSurveyButtonActive("[data-survey-competitor]", surveyState.competitor_purchased);
+        document.getElementById("surveyCompetitorUploadBox").style.display = surveyState.competitor_purchased === "yes" ? "block" : "none";
+        saveSurveyProgress();
+        if (surveyState.competitor_purchased === "no") surveyStep("live");
+      });
+    });
+    document.getElementById("surveyCompetitorUploadBtn").addEventListener("click", uploadCompetitorProof);
+    document.getElementById("surveyCompetitorSkipBtn").addEventListener("click", () => {
+      saveSurveyProgress();
+      surveyStep("live");
+    });
+    document.querySelectorAll("[data-survey-live]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!requireMemberAction("surveyStatus")) return;
+        surveyState.would_watch_live = btn.dataset.surveyLive;
+        setSurveyButtonActive("[data-survey-live]", surveyState.would_watch_live);
+        saveSurveyProgress();
+        submitProductSurvey();
+      });
+    });
+    document.getElementById("downloadCertificateBtn").addEventListener("click", downloadSurveyCertificate);
+    init();
+  </script>
+</body>
+</html>

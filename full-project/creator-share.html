@@ -1,0 +1,575 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>录入人的真实感受 - 看中产品研发中心</title>
+  <link href="https://unpkg.com/filepond@4/dist/filepond.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/filepond-plugin-image-preview@4/dist/filepond-plugin-image-preview.min.css" rel="stylesheet">
+  <style>
+    :root { --bg:#f6f7f9; --panel:#fff; --text:#172033; --muted:#7a8599; --line:#e7ebf0; --blue:#1f5eff; --red:#e11d48; --green:#0f9f6e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 900; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .primary { background: #172033; color: #fff; }
+    .secondary { background: #eef1f6; color: var(--text); }
+    .mini-btn { padding: 7px 10px; font-size: 12px; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .topbar-inner { max-width: 980px; margin: 0 auto; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .topbar h1 { margin: 0; font-size: 18px; flex: 1; text-align: center; }
+    main { max-width: 980px; margin: 0 auto; padding: 14px 14px 44px; }
+    .hero { display: grid; grid-template-columns: 108px minmax(0,1fr); gap: 14px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg,#fff,#f7fbff); border: 1px solid #e8edf5; box-shadow: 0 16px 36px rgba(15,23,42,.07); }
+    .hero img { width: 108px; height: 108px; border-radius: 16px; object-fit: cover; background: #eef1f6; }
+    .hero h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: 12px; }
+    .pill { border-radius: 999px; background: #eef4ff; color: #1e40af; padding: 5px 9px; font-weight: 800; }
+    .panel { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .panel-head h3 { margin: 0; font-size: 17px; }
+    .subtle { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .share-remain-badge { flex: 0 0 auto; border-radius: 999px; background: #fff7ed; color: #c2410c; padding: 6px 10px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .share-form { display: grid; gap: 9px; padding: 12px; border-radius: 14px; background: #f8fafc; border: 1px solid #e8edf5; }
+    select, textarea, input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; color: var(--text); }
+    textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .status { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .status.ok { color: var(--green); }
+    .status.error { color: var(--red); }
+    .empty { border: 1px dashed #cbd5e1; color: var(--muted); border-radius: 14px; padding: 16px; text-align: center; background: #f8fafc; }
+    .share-list { display: grid; gap: 12px; }
+    .share-card { border: 1px solid #e8edf5; border-radius: 16px; padding: 13px; background: #fff; box-shadow: 0 10px 24px rgba(15,23,42,.05); }
+    .share-card.creator { border-color: #f8d48a; background: linear-gradient(135deg,#fff8e7,#fff); }
+    .share-head { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 10px; align-items: center; margin-bottom: 9px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg,#dbeafe,#fce7f3); }
+    .share-head strong { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .share-head span { color: var(--muted); font-size: 12px; }
+    .badge { border-radius: 999px; padding: 5px 8px; font-size: 12px; font-weight: 900; background: #fff0f4; color: #be123c; }
+    .share-body { display: grid; gap: 8px; font-size: 14px; line-height: 1.75; }
+    .share-body p { margin: 0; white-space: pre-wrap; }
+    .share-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .share-actions .right { display: flex; gap: 7px; }
+    .like-btn.active { background: #fff0f4; color: #c01845; border: 1px solid #ffd3df; cursor: default; }
+    .proof-guide { display:inline-flex; align-items:center; justify-content:center; margin-top:8px; border-radius:999px; background:#172033; color:#fff; padding:9px 13px; font-size:13px; font-weight:900; text-decoration:none; }
+    .proof-uploader { display: none; }
+    .proof-uploader.visible { display: block; }
+    .screenshot-panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 14px 0 0; }
+    .screenshot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .screenshot-head h3 { margin: 0 0 5px; font-size: 17px; }
+    .screenshot-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .screenshot-badge { flex: 0 0 auto; border-radius: 999px; background: #ecfdf5; color: var(--green); font-size: 12px; font-weight: 800; padding: 6px 10px; }
+    .upload-grid { display: block; margin-top: 10px; }
+    .upload-actions { display: grid; justify-content: stretch; gap: 8px; align-items: center; }
+    .upload-actions button { width: 100%; }
+    #proofUploader .filepond--root { margin: 12px 0 0; min-height: 96px; font-family: inherit; }
+    #proofUploader .filepond--panel-root { background: #f9fbff; border: 1px dashed #b9c4d6; border-radius: 8px; }
+    #proofUploader .filepond--drop-label { min-height: 94px; color: #64748b; }
+    #proofUploader .filepond--drop-label label { font-size: 16px; line-height: 1.7; }
+    #proofUploader .filepond--label-action { color: #64748b; text-decoration: none; font-weight: 800; }
+    #submitProofBtn { margin-top: 12px; min-height: 54px; border-radius: 8px; background: #7394f6; color: #fff; font-size: 18px; font-weight: 900; }
+    #submitProofBtn:disabled { opacity: 1; background: #7394f6; }
+    .filepond--item-panel { background: #7394f6; }
+    .filepond--file-action-button { background: rgba(15, 23, 42, .9); color: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .24); }
+    .filepond--file-action-button svg { color: #fff; fill: currentColor; }
+    .filepond--file-info,
+    .filepond--file-status,
+    .filepond--file-info-main,
+    .filepond--file-info-sub,
+    .filepond--file-status-main,
+    .filepond--file-status-sub { color: #fff; text-shadow: 0 1px 2px rgba(15, 23, 42, .55); }
+    .proof-result { display: none; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; padding: 12px; font-size: 13px; line-height: 1.7; margin-top: 10px; }
+    .proof-result.visible { display: block; }
+    .proof-result strong { display: block; margin-bottom: 4px; font-size: 14px; color: var(--text); }
+    .proof-result .ok { color: var(--green); font-weight: 800; }
+    .proof-result .bad { color: var(--red); font-weight: 800; }
+    .comments { display: none; margin-top: 10px; padding: 10px; border-radius: 14px; background: #f8fafc; border: 1px solid #e8edf5; }
+    .comments.visible { display: grid; gap: 8px; }
+    .comment-row { padding: 8px 0; border-bottom: 1px solid #e7ebf0; font-size: 13px; line-height: 1.6; }
+    .comment-row:last-child { border-bottom: 0; }
+    .comment-row strong { margin-right: 6px; }
+    .comment-form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+    @media (max-width: 640px) {
+      .hero { grid-template-columns: 82px minmax(0,1fr); }
+      .hero img { width: 82px; height: 82px; }
+      .screenshot-head { display: block; }
+      .screenshot-badge { display: inline-block; margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="secondary mini-btn" id="backBtn" type="button">返回</button>
+      <h1>真实感受</h1>
+      <button class="secondary mini-btn" id="shareBtn" type="button">分享</button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <img id="productImage" alt="">
+      <div>
+        <h2 id="productTitle">正在读取产品...</h2>
+        <div class="hero-meta" id="productMeta"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>录入人的真实感受</h3>
+        <span class="subtle" id="creatorName"></span>
+      </div>
+      <div class="share-list" id="creatorShares"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>分享自己的感受</h3>
+        <span class="share-remain-badge" id="shareRemainBadge">剩余 0 次</span>
+      </div>
+      <div class="subtle" style="margin:-6px 0 10px">一条当前商品的购买凭证可提交一次真实分享，不会计算其他商品的购买凭证。</div>
+      <div class="share-form" id="shareForm" style="display:none">
+        <select id="orderSelect"></select>
+        <textarea id="feelingInput" placeholder="写下你使用这个产品后的真实感受"></textarea>
+        <textarea id="reasonInput" placeholder="写下你为什么想推荐或记录这个产品"></textarea>
+        <div class="form-actions">
+          <button class="primary" id="submitShareBtn" type="button">提交感受</button>
+        </div>
+      </div>
+      <div class="proof-uploader screenshot-panel proof-box" id="proofUploader">
+        <div class="screenshot-head">
+          <div>
+            <h3>上传购买凭证</h3>
+            <p>上传带有订单编号、实付款和当前商品信息的购买截图。系统会先自动识别，确认正确后再提交入库；审核通过后就可以写真实感受。</p>
+          </div>
+          <span class="screenshot-badge">支持 JPG / PNG / WebP</span>
+        </div>
+        <input id="proofInput" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="upload-grid">
+          <div class="upload-actions">
+            <button class="primary" id="submitProofBtn" type="button" disabled>提交购买凭证</button>
+          </div>
+        </div>
+        <div class="proof-result" id="proofResult"></div>
+        <div class="status" id="proofStatus">先选择截图，系统识别成功后再提交。</div>
+      </div>
+      <div class="status" id="shareStatus"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>大家的真实感受</h3>
+        <span class="subtle" id="shareCount"></span>
+      </div>
+      <div class="share-list" id="allShares"></div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/filepond-plugin-image-preview@4/dist/filepond-plugin-image-preview.min.js"></script>
+  <script src="https://unpkg.com/filepond@4/dist/filepond.min.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const productId = params.get("id");
+    let product = null;
+    let currentMember = null;
+    let shares = [];
+    let availableOrders = [];
+    let pendingProof = null;
+    let proofPond = null;
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch]));
+    }
+    function displayMemberName(user) {
+      return user?.display_name || user?.nickname || (user?.member_no ? `用户昵称${user.member_no}` : "") || user?.username || "会员";
+    }
+    function dateTime(value) {
+      if (!value) return "-";
+      const raw = String(value).trim();
+      let date = new Date(raw);
+      if (Number.isNaN(date.getTime())) date = new Date(raw.replace(" ", "T"));
+      if (Number.isNaN(date.getTime())) return raw;
+      return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    }
+    async function api(path, options = {}) {
+      const resp = await fetch(path, {
+        credentials: "include",
+        headers: options.body && !(options.body instanceof FormData) ? { "Content-Type": "application/json" } : undefined,
+        ...options
+      });
+      const text = await resp.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { ok: false, message: text || "接口返回异常" }; }
+      if (!resp.ok || data.ok === false) throw new Error(data.message || "请求失败");
+      return data;
+    }
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const input = document.createElement("input");
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+    }
+    function demoRows(rows) {
+      const demo = [
+        ["金哥不简单", "这个产品上手感很明显，卖点容易讲清楚。", 96],
+        ["用户昵称52819", "包装质感和价格带比较匹配，适合做直播间福利款。", 83],
+        ["小凤家体验官", "我最喜欢的是使用后不黏，复购理由比较强。", 76],
+        ["用户昵称67103", "同类产品里它的细节更稳定，适合做对比展示。", 68],
+        ["用户昵称90325", "真实体验比详情页更有说服力，建议强调使用场景。", 54],
+        ["用户昵称47281", "价格能再压一点会更有冲动购买感。", 49],
+        ["用户昵称81640", "适合送样试用，评论内容可挖掘空间大。", 41],
+        ["用户昵称35097", "如果有组合装，会更适合家庭用户下单。", 36],
+        ["用户昵称72416", "产品本身不错，但需要把核心卖点讲得更直接。", 28],
+        ["用户昵称19542", "我会关注直播，但希望先看到真实测试。", 21]
+      ];
+      const normalized = [...rows];
+      demo.forEach((item, index) => {
+        if (normalized.length >= 10) return;
+        normalized.push({ id: `demo-${index}`, display_name: item[0], feeling: item[1], reason: "测试展示数据，不写入数据库。", like_count: item[2], comment_count: Math.round(item[2] / 12), is_demo: true });
+      });
+      return normalized.slice(0, 10);
+    }
+    function shareCard(row, isCreator = false) {
+      const avatar = row.avatar_url || "";
+      const liked = Number(row.liked_by_me || 0) === 1;
+      const isDemo = String(row.id || "").startsWith("demo-");
+      return `<article class="share-card${isCreator ? " creator" : ""}" data-share-id="${escapeHTML(row.id)}">
+        <div class="share-head">
+          <img class="avatar" src="${escapeHTML(avatar)}" alt="" onerror="this.style.visibility='hidden'">
+          <div>
+            <strong>${escapeHTML(displayMemberName(row))}${isDemo ? " · 测试" : ""}</strong>
+            <span>${escapeHTML(dateTime(row.created_at))}</span>
+          </div>
+          ${isCreator ? `<span class="badge">录入人</span>` : ""}
+        </div>
+        <div class="share-body">
+          <p><b>真实感受：</b>${escapeHTML(row.feeling || "")}</p>
+          <p><b>分享原因：</b>${escapeHTML(row.reason || "")}</p>
+        </div>
+        <div class="share-actions">
+          <span>${escapeHTML(row.like_count || 0)}赞 · ${escapeHTML(row.comment_count || 0)}条评论</span>
+          <div class="right">
+            <button class="secondary mini-btn comment-btn" type="button" ${isDemo ? "disabled" : ""}>评论</button>
+            <button class="secondary mini-btn like-btn ${liked ? "active" : ""}" type="button" data-liked="${liked ? "1" : "0"}" ${isDemo ? "disabled" : ""}>${liked ? "已赞" : "点赞"}</button>
+          </div>
+        </div>
+        <div class="comments" id="comments-${escapeHTML(row.id)}">
+          <div class="comment-list"></div>
+          <div class="comment-form">
+            <input placeholder="写下你的评论">
+            <button class="primary mini-btn send-comment-btn" type="button">发送</button>
+          </div>
+        </div>
+      </article>`;
+    }
+    function render() {
+      document.getElementById("productTitle").textContent = product?.title || "产品不存在";
+      document.getElementById("productImage").src = product?.image_url || "";
+      document.getElementById("productMeta").innerHTML = [
+        product?.category ? `<span class="pill">${escapeHTML(product.category)}</span>` : "",
+        product?.brand_name ? `<span class="pill">${escapeHTML(product.brand_name)}</span>` : "",
+        product?.creator_name ? `<span>录入人：${escapeHTML(product.creator_name)}</span>` : ""
+      ].join("");
+      document.getElementById("creatorName").textContent = product?.creator_name ? `录入会员：${product.creator_name}` : "";
+      const creatorRows = shares.filter(row => product?.creator_member_no && String(row.member_no || "") === String(product.creator_member_no));
+      document.getElementById("creatorShares").innerHTML = creatorRows.length ? creatorRows.map(row => shareCard(row, true)).join("") : `<div class="empty">录入人还没有提交真实感受和录入原因。</div>`;
+      document.getElementById("shareCount").textContent = `${shares.length} 条`;
+      document.getElementById("allShares").innerHTML = shares.length
+        ? shares.map(row => shareCard(row)).join("")
+        : `<div class="empty">还没有用户提交真实感受。</div>`;
+      bindShareCards();
+      renderForm();
+    }
+    function formatFileSize(bytes) {
+      const size = Number(bytes || 0);
+      if (size < 1024) return `${size}B`;
+      if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)}KB`;
+      return `${(size / 1024 / 1024).toFixed(1)}MB`;
+    }
+    async function compressImageForUpload(file, options = {}) {
+      const maxWidth = options.maxWidth || 1600;
+      const maxHeight = options.maxHeight || 1600;
+      const quality = options.quality || 0.82;
+      if (!file || !file.type?.startsWith("image/")) return { file, compressed: false, originalSize: file?.size || 0, compressedSize: file?.size || 0 };
+      if (file.size < 360 * 1024) return { file, compressed: false, originalSize: file.size, compressedSize: file.size };
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+      const ratio = Math.min(1, maxWidth / image.width, maxHeight / image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * ratio));
+      canvas.height = Math.max(1, Math.round(image.height * ratio));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(image.src);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (!blob || blob.size >= file.size) return { file, compressed: false, originalSize: file.size, compressedSize: file.size };
+      const name = `${(file.name || "purchase-proof").replace(/\.[^.]+$/, "")}.jpg`;
+      return { file: new File([blob], name, { type: "image/jpeg" }), compressed: true, originalSize: file.size, compressedSize: blob.size };
+    }
+    async function prepareCompressedUploadFile(file, status, label) {
+      if (!file) throw new Error("请先选择图片");
+      status.textContent = `正在处理${label}...`;
+      status.className = "status";
+      const prepared = await compressImageForUpload(file);
+      status.textContent = prepared.compressed
+        ? `${label}已压缩：${formatFileSize(prepared.originalSize)} → ${formatFileSize(prepared.compressedSize)}，正在上传...`
+        : `${label}无需压缩，正在上传...`;
+      return prepared;
+    }
+    function resetProofResult(message = "先选择截图，系统识别成功后再提交。") {
+      pendingProof = null;
+      document.getElementById("submitProofBtn").disabled = true;
+      document.getElementById("proofResult").classList.remove("visible");
+      document.getElementById("proofResult").innerHTML = "";
+      const status = document.getElementById("proofStatus");
+      status.textContent = message;
+      status.className = "status";
+    }
+    function renderProofResult(data) {
+      const result = document.getElementById("proofResult");
+      const matched = !!data.product_matched;
+      result.innerHTML = `
+        <strong>请确认识别结果是否正确</strong>
+        <div>订单编号：${escapeHTML(data.order_no || "-")}</div>
+        <div>实付款：¥${escapeHTML(data.purchase_amount || "0.00")}</div>
+        <div>商品匹配：<span class="${matched ? "ok" : "bad"}">${matched ? "已匹配当前产品" : "未匹配当前产品"}</span></div>
+        ${data.matched_keywords?.length ? `<div>匹配关键词：${escapeHTML(data.matched_keywords.join(" / "))}</div>` : ""}
+      `;
+      result.classList.add("visible");
+    }
+    async function analyzeProof(file) {
+      const status = document.getElementById("proofStatus");
+      if (!currentMember) {
+        location.href = "/member.html";
+        return;
+      }
+      if (!file) return resetProofResult();
+      pendingProof = null;
+      document.getElementById("submitProofBtn").disabled = true;
+      document.getElementById("proofResult").classList.remove("visible");
+      try {
+        const prepared = await prepareCompressedUploadFile(file, status, "购物凭证截图");
+        const form = new FormData();
+        form.append("proof", prepared.file, prepared.file.name || file.name || "purchase-proof.jpg");
+        form.append("purchase_platform", product?.source || "douyin");
+        status.textContent = `${status.textContent} 正在识别订单编号、实付款和商品信息...`;
+        const data = await api(`/api/products/${encodeURIComponent(productId)}/purchase-proof`, { method: "POST", body: form });
+        pendingProof = data;
+        renderProofResult(data);
+        document.getElementById("submitProofBtn").disabled = false;
+        status.textContent = "识别完成，请确认上方订单编号、实付款和商品匹配无误后提交。";
+        status.className = "status ok";
+      } catch (error) {
+        status.textContent = error.message || "没有识别到订单编号，请上传带有订单编号的购买截图。";
+        status.className = "status error";
+      }
+    }
+    async function submitProof() {
+      const status = document.getElementById("proofStatus");
+      if (!currentMember) {
+        location.href = "/member.html";
+        return;
+      }
+      if (!pendingProof) {
+        status.textContent = "请先选择购物截图，等系统识别完成后再提交。";
+        status.className = "status error";
+        return;
+      }
+      document.getElementById("submitProofBtn").disabled = true;
+      status.textContent = "正在提交购物凭证，等待管理员审核...";
+      status.className = "status";
+      try {
+        const data = await api(`/api/products/${encodeURIComponent(productId)}/purchase-proof/confirm`, {
+          method: "POST",
+          body: JSON.stringify({
+            order_no: pendingProof.order_no,
+            purchase_amount: pendingProof.purchase_amount,
+            proof_link: pendingProof.proof_link,
+            purchase_platform: product?.source || "douyin"
+          })
+        });
+        document.getElementById("proofInput").value = "";
+        if (proofPond) proofPond.removeFiles();
+        resetProofResult(data.message || "购物凭证已提交，等待管理员审核。");
+        document.getElementById("proofStatus").className = "status ok";
+        await loadShares();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+        document.getElementById("submitProofBtn").disabled = false;
+      }
+    }
+    function renderForm() {
+      const form = document.getElementById("shareForm");
+      const status = document.getElementById("shareStatus");
+      const proofUploader = document.getElementById("proofUploader");
+      const remainBadge = document.getElementById("shareRemainBadge");
+      if (remainBadge) remainBadge.textContent = currentMember ? `剩余 ${availableOrders.length} 次` : "登录后查看";
+      if (!currentMember) {
+        form.style.display = "none";
+        proofUploader.classList.remove("visible");
+        status.innerHTML = `登录后可以分享自己的真实感受。<a href="/member.html">去登录</a>`;
+        return;
+      }
+      form.style.display = "";
+      if (!availableOrders.length) {
+        document.getElementById("orderSelect").innerHTML = `<option value="">没有可用于真实分享的购买凭证，请先上传新的购买凭证</option>`;
+        document.getElementById("submitShareBtn").disabled = true;
+        proofUploader.classList.add("visible");
+        status.textContent = "先在当前页面上传并提交购物凭证，再写真实感受。";
+      } else {
+        proofUploader.classList.remove("visible");
+        document.getElementById("orderSelect").innerHTML = availableOrders.map(order => `<option value="${escapeHTML(order.id)}">订单 ${escapeHTML(order.order_no || "-")} · ¥${escapeHTML(order.purchase_amount || "0.00")}</option>`).join("");
+        document.getElementById("submitShareBtn").disabled = false;
+        status.textContent = "";
+      }
+    }
+    async function loadComments(shareId, box) {
+      const list = box.querySelector(".comment-list");
+      list.innerHTML = `<div class="subtle">正在读取评论...</div>`;
+      try {
+        const data = await api(`/api/true-shares/${encodeURIComponent(shareId)}/comments`);
+        const rows = data.comments || [];
+        list.innerHTML = rows.length ? rows.map(row => `<div class="comment-row"><strong>${escapeHTML(displayMemberName(row))}</strong>${escapeHTML(row.content)}<div class="subtle">${escapeHTML(dateTime(row.created_at))}</div></div>`).join("") : `<div class="subtle">还没有评论，来写第一条。</div>`;
+      } catch (error) {
+        list.innerHTML = `<div class="status error">${escapeHTML(error.message)}</div>`;
+      }
+    }
+    function bindShareCards() {
+      document.querySelectorAll(".share-card").forEach(card => {
+        const shareId = card.dataset.shareId;
+        card.querySelector(".comment-btn")?.addEventListener("click", () => {
+          const box = card.querySelector(".comments");
+          box.classList.toggle("visible");
+          if (box.classList.contains("visible")) loadComments(shareId, box);
+        });
+        card.querySelector(".like-btn")?.addEventListener("click", async event => {
+          if (!currentMember) return location.href = "/member.html";
+          const btn = event.currentTarget;
+          if (btn.dataset.liked === "1") return;
+          btn.disabled = true;
+          try {
+            await api(`/api/true-shares/${encodeURIComponent(shareId)}/like`, { method: "POST", body: JSON.stringify({ liked: true }) });
+            await loadShares();
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        card.querySelector(".send-comment-btn")?.addEventListener("click", async () => {
+          if (!currentMember) return location.href = "/member.html";
+          const box = card.querySelector(".comments");
+          const input = box.querySelector("input");
+          const content = input.value.trim();
+          if (!content) return;
+          await api(`/api/true-shares/${encodeURIComponent(shareId)}/comments`, { method: "POST", body: JSON.stringify({ content }) });
+          input.value = "";
+          await loadComments(shareId, box);
+          await loadShares();
+        });
+      });
+    }
+    async function submitShare() {
+      const status = document.getElementById("shareStatus");
+      const orderId = document.getElementById("orderSelect").value;
+      const feeling = document.getElementById("feelingInput").value.trim();
+      const reason = document.getElementById("reasonInput").value.trim();
+      status.textContent = "正在提交...";
+      status.className = "status";
+      try {
+        await api(`/api/products/${encodeURIComponent(productId)}/true-shares`, { method: "POST", body: JSON.stringify({ order_id: orderId, feeling, reason }) });
+        document.getElementById("feelingInput").value = "";
+        document.getElementById("reasonInput").value = "";
+        status.textContent = "真实感受已提交。";
+        status.className = "status ok";
+        await loadShares();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "status error";
+      }
+    }
+    async function loadShares() {
+      const data = await api(`/api/products/${encodeURIComponent(productId)}/true-shares`);
+      shares = data.shares || [];
+      availableOrders = data.available_orders || [];
+      render();
+    }
+    function initProofUploader() {
+      const input = document.getElementById("proofInput");
+      const status = document.getElementById("proofStatus");
+      if (!input || !status) return;
+      if (!window.FilePond) {
+        status.textContent = "上传组件加载失败，仍可点击选择图片后提交。";
+        input.addEventListener("change", event => analyzeProof(event.target.files?.[0]));
+        return;
+      }
+      if (window.FilePondPluginImagePreview) {
+        FilePond.registerPlugin(FilePondPluginImagePreview);
+      }
+      proofPond = FilePond.create(input, {
+        allowMultiple: false,
+        credits: false,
+        instantUpload: false,
+        storeAsFile: true,
+        acceptedFileTypes: ["image/png", "image/jpeg", "image/webp"],
+        maxFiles: 1,
+        labelIdle: "拖拽购买凭证截图到这里，或 <span class='filepond--label-action'>点击选择图片</span>",
+        labelFileTypeNotAllowed: "只能上传 JPG、PNG 或 WebP 图片",
+        fileValidateTypeLabelExpectedTypes: "支持 JPG、PNG、WebP",
+        labelMaxFileSizeExceeded: "图片太大",
+        labelTapToCancel: "点按取消",
+        labelTapToRetry: "点按重试",
+        labelTapToUndo: "点按撤回",
+        labelButtonRemoveItem: "移除",
+        imagePreviewHeight: 160
+      });
+      proofPond.on("addfile", (error) => {
+        if (error) {
+          status.textContent = "图片读取失败，请换一张带订单编号的购买截图。";
+          status.className = "status error";
+          return;
+        }
+        const selectedFile = proofPond.getFiles?.()[0]?.file;
+        analyzeProof(selectedFile);
+      });
+      proofPond.on("removefile", () => resetProofResult());
+    }
+    async function init() {
+      if (!productId) {
+        document.getElementById("productTitle").textContent = "缺少产品ID";
+        return;
+      }
+      try {
+        const me = await api("/api/auth/me");
+        currentMember = me.user || null;
+      } catch { currentMember = null; }
+      const products = await api("/api/products?scope=accessible");
+      product = (products.products || []).find(item => String(item.product_id) === String(productId));
+      if (!product) throw new Error("产品不存在或暂无权限查看。");
+      await loadShares();
+    }
+    document.getElementById("backBtn").addEventListener("click", () => {
+      history.length > 1 ? history.back() : location.href = `/product.html?id=${encodeURIComponent(productId)}`;
+    });
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      await copyText(location.href);
+      const btn = document.getElementById("shareBtn");
+      btn.textContent = "已复制";
+      setTimeout(() => btn.textContent = "分享", 1300);
+    });
+    initProofUploader();
+    document.getElementById("submitShareBtn").addEventListener("click", submitShare);
+    document.getElementById("submitProofBtn").addEventListener("click", submitProof);
+    init().catch(error => {
+      document.getElementById("creatorShares").innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>产品列表 - 看中产品研发中心</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #687386;
+      --line: #e4e8f0;
+      --primary: #2369ff;
+      --primary-soft: #eaf1ff;
+      --accent: #15a076;
+      --shadow: 0 10px 28px rgba(27, 39, 68, .08);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    .iconfont-svg { width:1em; height:1em; display:block; fill:currentColor; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      padding-bottom: 76px;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 13px;
+      min-height: 38px;
+    }
+    .btn.primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px 22px;
+    }
+    .filters {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .filter-row {
+      display: grid;
+      gap: 8px;
+    }
+    .filter-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    #brandChips {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #brandChips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 7px 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .chip.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #0d4edb;
+      font-weight: 700;
+    }
+    .chip small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .brand-chip {
+      min-width: 86px;
+      justify-content: center;
+      padding: 7px 11px;
+    }
+    .brand-chip img {
+      max-width: 72px;
+      max-height: 24px;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-text {
+      max-width: 92px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .clear-filter-hidden { display: none; }
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(35, 105, 255, .12);
+    }
+    .summary {
+      margin: 14px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .summary strong { color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: left;
+      padding: 0;
+      box-shadow: 0 6px 18px rgba(27, 39, 68, .06);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(35, 105, 255, .35);
+      box-shadow: 0 12px 26px rgba(27, 39, 68, .12);
+    }
+    .cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #eef2f7;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      overflow: hidden;
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #f8fafc;
+      display: block;
+    }
+    .card-body {
+      padding: 11px;
+      display: grid;
+      gap: 8px;
+    }
+    .title {
+      min-height: 44px;
+      line-height: 1.45;
+      font-size: 15px;
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .pill {
+      background: #f0f3f8;
+      color: #344055;
+      border-radius: 999px;
+      padding: 4px 7px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .price-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .price {
+      color: #d7442e;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .empty {
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+    }
+    .bottom-nav {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 70;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,.86);
+      border-radius: 26px;
+      background: rgba(255,255,255,.84);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 -4px 28px rgba(43,31,22,.10), 0 12px 34px rgba(43,31,22,.10);
+    }
+    .bottom-nav button {
+      position: relative;
+      color: #7a8494;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      font-size: 12px;
+      min-height: 54px;
+      border-radius: 20px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .bottom-nav button strong { width:28px; height:26px; display:grid; place-items:center; font-size: 18px; line-height: 1; color:inherit; transition:transform .18s ease, color .18s ease; }
+    .bottom-nav button strong .iconfont-svg { width:22px; height:22px; }
+    .bottom-nav button span { line-height:1; letter-spacing:0; }
+    .bottom-nav button:active { transform:scale(.97); }
+    .bottom-nav button.active { color:#d85b47; background:linear-gradient(135deg,#fff3ef,#fff); box-shadow:0 8px 18px rgba(216,91,71,.10); }
+    .bottom-nav button.active strong { transform:translateY(-2px); }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      main { padding: 12px; }
+      .filters { border-radius: 8px; padding: 12px; }
+      .search-line { grid-template-columns: minmax(0, 1fr) auto; }
+      #clearFilterBtn { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+      .summary { align-items: flex-start; flex-direction: column; }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .card-body { padding: 9px; }
+      .title { font-size: 14px; min-height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="filters" aria-label="产品筛选">
+      <div class="filter-row">
+        <div class="filter-title"><span>分类筛选</span><span id="categoryHint">全部分类</span></div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-title"><span>品牌筛选</span><span id="brandHint">全部品牌</span></div>
+        <div class="chips" id="brandChips"></div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-title"><span>产品搜索</span><span>名称、品牌、分类、平台都可搜</span></div>
+        <div class="search-line">
+          <input class="search-input" id="productSearchInput" type="search" placeholder="搜索产品名称、品牌、分类" autocomplete="off">
+          <button class="btn clear-filter-hidden" type="button" id="clearFilterBtn">清空筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="summary">
+      <div id="resultSummary">正在读取产品...</div>
+      <div id="activeFilterText"></div>
+    </div>
+
+    <section class="grid" id="productList" aria-label="产品列表"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部功能栏">
+    <button type="button" data-nav-url="/"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-zhuye"></use></svg></strong><span>主页</span></button>
+    <button class="active" type="button" data-nav-url="/products.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-gouwu"></use></svg></strong><span>产品</span></button>
+    <button type="button" data-nav-url="/gift.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-jiangjinbi"></use></svg></strong><span>奖金池</span></button>
+    <button type="button" data-nav-url="/member.html"><strong><svg class="iconfont-svg" aria-hidden="true"><use href="#icon-wode"></use></svg></strong><span>我的</span></button>
+  </nav>
+
+  <script src="/assets/vendor/iconfont/font_5193474.js"></script>
+  <script>
+    const categories = ["洗脸巾", "垃圾袋", "充电宝", "洞洞包", "纸巾盒", "定妆喷雾", "沐浴露", "素颜霜"];
+    let products = [];
+    let selectedCategory = "";
+    let selectedBrand = "";
+    let searchText = "";
+
+    document.querySelectorAll(".bottom-nav button[data-nav-url]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        location.href = btn.dataset.navUrl;
+      });
+    });
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function brandName(product) {
+      return product.brand_name || "未知品牌";
+    }
+
+    function brandLogoURL(brand) {
+      const name = brand || "";
+      if (name.includes("棉花鹿") || name.toUpperCase().includes("COTTON DEER")) return "/assets/brand-logos/mianhualu-logo.png";
+      if (name.includes("轻迎") || name.toUpperCase().includes("QYING")) return "/assets/brand-logos/qingying-logo.png";
+      if (name.includes("柏瑞美") || name.toUpperCase().includes("PRAMY")) return "/assets/brand-logos/pramy-logo.svg";
+      return {
+        "全棉时代": "/assets/brand-logos/purcotton.png",
+        "MINAIER/芈奈儿": "/assets/brand-logos/minaier.jpg",
+        "芈奈儿": "/assets/brand-logos/minaier.jpg",
+        "棉花鹿": "/assets/brand-logos/mianhualu-logo.png",
+        "轻迎": "/assets/brand-logos/qingying-logo.png",
+        "柏瑞美": "/assets/brand-logos/pramy-logo.svg",
+        "PRAMY": "/assets/brand-logos/pramy-logo.svg",
+        "PRAMY/柏瑞美": "/assets/brand-logos/pramy-logo.svg"
+      }[brand] || "";
+    }
+
+    function platformLabel(source) {
+      return { douyin: "抖音", taobao: "淘宝", tmall: "天猫", jd: "京东" }[source] || "未知平台";
+    }
+
+    function money(product) {
+      const value = product.price || product.price_text || "";
+      if (!value) return "-";
+      return String(value).includes("¥") || String(value).includes("￥") ? String(value) : `¥${value}`;
+    }
+
+    function countBy(list, getter) {
+      return list.reduce((acc, item) => {
+        const key = getter(item) || "未知";
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function updateURL() {
+      const params = new URLSearchParams();
+      if (selectedCategory) params.set("category", selectedCategory);
+      if (selectedBrand) params.set("brand", selectedBrand);
+      if (searchText) params.set("q", searchText);
+      const query = params.toString();
+      history.replaceState(null, "", query ? `/products.html?${query}` : "/products.html");
+    }
+
+    function readURLFilters() {
+      const params = new URLSearchParams(location.search);
+      selectedCategory = params.get("category") || "";
+      selectedBrand = params.get("brand") || "";
+      searchText = params.get("q") || "";
+      document.getElementById("productSearchInput").value = searchText;
+      updateClearFilterButton();
+    }
+
+    function updateClearFilterButton() {
+      document.getElementById("clearFilterBtn").classList.toggle("clear-filter-hidden", !searchText.trim());
+    }
+
+    function productMatches(product) {
+      if (selectedCategory && (product.category || "未分类") !== selectedCategory) return false;
+      if (selectedBrand && brandName(product) !== selectedBrand) return false;
+      const q = searchText.trim().toLowerCase();
+      if (!q) return true;
+      return [
+        product.title,
+        brandName(product),
+        product.category,
+        platformLabel(product.source),
+        product.shop_name,
+        product.product_id
+      ].join(" ").toLowerCase().includes(q);
+    }
+
+    function renderCategoryChips() {
+      const counts = countBy(products, product => product.category || "未分类");
+      const all = products.length;
+      const known = categories.filter(name => counts[name] || name === selectedCategory);
+      const extra = Object.keys(counts).filter(name => !categories.includes(name)).sort((a, b) => a.localeCompare(b, "zh-CN"));
+      const names = [...known, ...extra];
+      document.getElementById("categoryHint").textContent = selectedCategory || "全部分类";
+      document.getElementById("categoryChips").innerHTML = [
+        `<button class="chip ${!selectedCategory ? "active" : ""}" type="button" data-category="">全部 <small>${all}</small></button>`,
+        ...names.map(name => `<button class="chip ${selectedCategory === name ? "active" : ""}" type="button" data-category="${escapeHTML(name)}">${escapeHTML(name)} <small>${counts[name] || 0}</small></button>`)
+      ].join("");
+      document.querySelectorAll("#categoryChips .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.dataset.category || "";
+          selectedBrand = "";
+          updateURL();
+          renderAll();
+        });
+      });
+    }
+
+    function renderBrandChips() {
+      const scoped = selectedCategory ? products.filter(p => (p.category || "未分类") === selectedCategory) : products;
+      const counts = countBy(scoped, brandName);
+      const brands = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"));
+      if (selectedBrand && !counts[selectedBrand]) selectedBrand = "";
+      document.getElementById("brandHint").textContent = selectedBrand || "全部品牌";
+      document.getElementById("brandChips").innerHTML = [
+        `<button class="chip brand-chip ${!selectedBrand ? "active" : ""}" type="button" data-brand="">全部品牌</button>`,
+        ...brands.map(([brand, count]) => {
+          const logo = brandLogoURL(brand);
+          const body = logo
+            ? `<img src="${escapeHTML(logo)}" alt="${escapeHTML(brand)}">`
+            : `<span class="brand-text">${escapeHTML(brand)}</span>`;
+          return `<button class="chip brand-chip ${selectedBrand === brand ? "active" : ""}" type="button" data-brand="${escapeHTML(brand)}" title="${escapeHTML(brand)}">${body}<small>${count}</small></button>`;
+        })
+      ].join("");
+      document.querySelectorAll("#brandChips .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedBrand = btn.dataset.brand || "";
+          updateURL();
+          renderAll();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const rows = products.filter(productMatches);
+      const list = document.getElementById("productList");
+      document.getElementById("resultSummary").innerHTML = `共 <strong>${products.length}</strong> 个产品，当前展示 <strong>${rows.length}</strong> 个`;
+      const filters = [selectedCategory, selectedBrand, searchText ? `搜索：${searchText}` : ""].filter(Boolean);
+      document.getElementById("activeFilterText").textContent = filters.length ? filters.join(" / ") : "全部产品";
+      if (!rows.length) {
+        list.className = "empty";
+        list.innerHTML = "没有找到匹配的产品，可以换一个分类、品牌或关键词。";
+        return;
+      }
+      list.className = "grid";
+      list.innerHTML = rows.map(product => {
+        const image = product.image_url
+          ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.title || "产品图片")}">`
+          : `<span>${escapeHTML((product.category || "产品").slice(0, 1))}</span>`;
+        return `<button class="card" type="button" data-id="${escapeHTML(product.product_id)}">
+          <div class="cover">${image}</div>
+          <div class="card-body">
+            <div class="title">${escapeHTML(product.title || "未命名商品")}</div>
+            <div class="meta">
+              <span class="pill">${escapeHTML(product.category || "未分类")}</span>
+              <span class="pill">${escapeHTML(brandName(product))}</span>
+              <span class="pill">${escapeHTML(platformLabel(product.source))}</span>
+            </div>
+            <div class="price-line">
+              <span class="price">${escapeHTML(money(product))}</span>
+              <span>销量 ${product.sales_count ? Number(product.sales_count).toLocaleString("zh-CN") : "-"}</span>
+            </div>
+          </div>
+        </button>`;
+      }).join("");
+      document.querySelectorAll("#productList .card").forEach(card => {
+        card.addEventListener("click", () => {
+          location.href = `/product.html?id=${encodeURIComponent(card.dataset.id)}`;
+        });
+      });
+    }
+
+    function renderAll() {
+      renderCategoryChips();
+      renderBrandChips();
+      renderProducts();
+    }
+
+    async function loadProducts() {
+      document.getElementById("resultSummary").textContent = "正在读取产品...";
+      try {
+        const response = await fetch("/api/products?channel=list", { credentials: "include" });
+        const data = await response.json();
+        if (!response.ok || data.ok === false) throw new Error(data.message || "读取产品失败");
+        products = data.products || [];
+        renderAll();
+      } catch (error) {
+        products = [];
+        document.getElementById("productList").className = "empty";
+        document.getElementById("productList").textContent = error.message;
+        document.getElementById("resultSummary").textContent = "读取失败";
+      }
+    }
+
+    document.getElementById("clearFilterBtn").addEventListener("click", () => {
+      selectedCategory = "";
+      selectedBrand = "";
+      searchText = "";
+      document.getElementById("productSearchInput").value = "";
+      updateClearFilterButton();
+      updateURL();
+      renderAll();
+    });
+    document.getElementById("productSearchInput").addEventListener("input", event => {
+      searchText = event.target.value.trim();
+      updateClearFilterButton();
+      updateURL();
+      renderProducts();
+    });
+
+    readURLFilters();
+    loadProducts();
+  </script>
+</body>
+</html>
