@@ -1,0 +1,25 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local uploads and secrets
+uploads/
+ssl*/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Large local artifacts
+*.zip
+*.exe
